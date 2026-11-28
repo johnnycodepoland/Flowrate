@@ -1,5 +1,5 @@
 import pytest
-from backend.services.training_load import get_pb_speed, get_critical_speed, segment_intensity, get_segment_speed, segment_reserve_usage, task_density, task_load, training_load, load_denominator, decayed_sum, robust_peak
+from backend.services.training_load import get_pb_speed, get_critical_speed, segment_intensity, get_segment_speed, segment_reserve_usage, task_density, task_load, training_load, load_denominator, decayed_sum, robust_peak, segment_rest
 from backend.models.training import TaskSegmentsCreate, TrainingTaskCreate, TrainingCreate
 from datetime import date
 import math
@@ -209,3 +209,8 @@ PERSONAL_BESTS_WITH_100_SLOWER_THAN_CS = {50: 26.1, 100: 80, 200: 128.0, 400: 28
 
 def test_segment_reserve_usage_if_pb_is_slower_than_cs():
     assert segment_reserve_usage(SEGMENT, get_critical_speed(PERSONAL_BESTS_WITH_100_SLOWER_THAN_CS), PERSONAL_BESTS_WITH_100_SLOWER_THAN_CS) == 0
+
+def test_segment_rest_clips_late_rep_to_zero():
+    segment_with_times_included = TaskSegmentsCreate(position=1, description="100", distance=100, send_off=105, times=[80, 82, 85, 108])
+
+    assert segment_rest(segment_with_times_included, 4) == 68
