@@ -214,3 +214,23 @@ def test_segment_rest_clips_late_rep_to_zero():
     segment_with_times_included = TaskSegmentsCreate(position=1, description="100", distance=100, send_off=105, times=[80, 82, 85, 108])
 
     assert segment_rest(segment_with_times_included, 4) == 68
+
+def test_segment_rest_with_rest_after():
+    segment_with_rest_after = TaskSegmentsCreate(position=1, description="100", distance=100, rest_after=20, times=[80, 82, 85, 108])
+
+    assert segment_rest(segment_with_rest_after, 4) == 80
+
+def test_segment_rest_with_send_off_and_with_average_time():
+    segment_with_send_off_and_with_average_time = TaskSegmentsCreate(position=1, description="100", distance=100, send_off=105, average_time=90)
+
+    assert segment_rest(segment_with_send_off_and_with_average_time, 3) == 45
+
+def test_segment_rest_without_time():
+    segment_with_send_off_and_without_time = TaskSegmentsCreate(position=1, description="100", distance=100, send_off=105)
+
+    assert segment_rest(segment_with_send_off_and_without_time, 3) == 0
+
+def test_segment_rest_without_time_and_without_between_segment_break():
+    segment_without_between_segment_break_and_without_time = TaskSegmentsCreate(position=1, description="100", distance=100)
+
+    assert segment_rest(segment_without_between_segment_break_and_without_time, 3) == 0
