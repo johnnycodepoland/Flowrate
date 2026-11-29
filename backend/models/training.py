@@ -1,16 +1,16 @@
 from datetime import date
-from pydantic import BaseModel, Field, confloat, root_validator
+from pydantic import BaseModel, Field, confloat, root_validator, conlist
 from typing import Optional
 
 class TaskSegmentsCreate(BaseModel):
     position: int = Field(ge=1)
-    description: str
-    distance: float = Field(gt=0)
-    target_time: Optional[float] = Field(None, gt=0)
-    average_time: Optional[float] = Field(None, gt=0)
-    times: Optional[list[confloat(gt=0)]] = None
-    rest_after: Optional[float] = Field(None, ge=0)
-    send_off: Optional[float] = Field(None, gt=0)
+    description: str = Field(max_length=400)
+    distance: float = Field(gt=0, le=10000)
+    target_time: Optional[float] = Field(None, gt=0, le=3600)
+    average_time: Optional[float] = Field(None, gt=0, le=3600)
+    times: Optional[conlist(confloat(gt=0, le=3600), max_items=200)] = None
+    rest_after: Optional[float] = Field(None, ge=0, le=1800)
+    send_off: Optional[float] = Field(None, gt=0, le=3600)
 
     @root_validator
     def check_rest_after_and_send_off(cls, values):
@@ -26,10 +26,10 @@ class TrainingSegments(TaskSegmentsCreate):
     task_id: int
 
 class TrainingTaskCreate(BaseModel):
-    description: str
-    task_reps: int = Field(ge=1)
-    task_break: int = Field(ge=0)
-    segments: list[TaskSegmentsCreate] = Field(min_items=1)
+    description: str = Field(max_length=400)
+    task_reps: int = Field(ge=1, le=200)
+    task_break: int = Field(ge=0, le=1800)
+    segments: list[TaskSegmentsCreate] = Field(min_items=1, max_items=50)
 
 class TrainingTask(TrainingTaskCreate):
     segments: list[TrainingSegments]
@@ -38,10 +38,10 @@ class TrainingTask(TrainingTaskCreate):
 class TrainingCreate(BaseModel):
     date: date
     # Dodajemy sprawdzenie czy time to liczba całkowita, poza zero
-    time: int = Field(gt=0)
-    distance: int = Field(ge=0)
+    time: int = Field(gt=0, le=600)
+    distance: int = Field(ge=0, le=30000)
     RPE: int = Field(ge=1, le=10)
-    tasks: list[TrainingTaskCreate]
+    tasks: list[TrainingTaskCreate] = Field(max_items=100)
 
 # Dodajemy klasę dziedziczącą, aby uniknąć potrzeby wysyłania id przez backend
 class Training(TrainingCreate):

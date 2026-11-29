@@ -1,9 +1,9 @@
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, validator, EmailStr
 
 MIN_PASSWORD_LENGTH=8
 
 class UserCreate(BaseModel):
-    email: str
+    email: EmailStr
     password: str = Field(min_length=MIN_PASSWORD_LENGTH)
 
     # Korzystamy z validator, który sprawdzi nam długość hasła w bajtach, a także to czy hasło to np. nie same spacje
