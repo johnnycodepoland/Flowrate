@@ -234,3 +234,33 @@ def test_segment_rest_without_time_and_without_between_segment_break():
     segment_without_between_segment_break_and_without_time = TaskSegmentsCreate(position=1, description="100", distance=100)
 
     assert segment_rest(segment_without_between_segment_break_and_without_time, 3) == 0
+
+def test_task_denisty_ignore_last_segment_break():
+    segment_1_task_1 = TaskSegmentsCreate(position=1, description="text", distance=100, average_time=68)
+
+    segment_2_task_1 = TaskSegmentsCreate(position=2, description="text", distance=100, average_time=68)
+
+    task_1 = TrainingTaskCreate(description="text", task_reps=4, task_break=30, segments=[segment_1_task_1, segment_2_task_1])
+
+    segment_1_task_2 = TaskSegmentsCreate(position=1, description="text", distance=100, average_time=68)
+
+    segment_2_task_2 = TaskSegmentsCreate(position=2, description="text", distance=100, average_time=68, rest_after=20)
+
+    task_2 = TrainingTaskCreate(description="text", task_reps=4, task_break=30, segments=[segment_1_task_2, segment_2_task_2])
+
+    assert task_density(task_1) == pytest.approx(task_density(task_2))
+
+def test_task_density_break_on_the_first_segment_makes_density_lower():
+    segment_1_task_1 = TaskSegmentsCreate(position=1, description="text", distance=100, average_time=68)
+
+    segment_2_task_1 = TaskSegmentsCreate(position=2, description="text", distance=100, average_time=68)
+
+    task_1 = TrainingTaskCreate(description="text", task_reps=4, task_break=30, segments=[segment_1_task_1, segment_2_task_1])
+
+    segment_1_task_2 = TaskSegmentsCreate(position=1, description="text", distance=100, average_time=68, rest_after=20)
+
+    segment_2_task_2 = TaskSegmentsCreate(position=2, description="text", distance=100, average_time=68)
+
+    task_2 = TrainingTaskCreate(description="text", task_reps=4, task_break=30, segments=[segment_1_task_2, segment_2_task_2])
+
+    assert task_density(task_1) > task_density(task_2)
