@@ -32,8 +32,8 @@ class TrainingRepository:
 
                 for segment in task.segments:
                     cursor.execute(
-                        """INSERT INTO task_segments (task_id, position, description, distance, target_time, average_time, times) VALUES (?, ?, ?, ?, ?, ?, ?)""",
-                        (new_task_id, segment.position, segment.description, segment.distance, segment.target_time, segment.average_time, json.dumps(segment.times) if segment.times else None)
+                        """INSERT INTO task_segments (task_id, position, description, distance, target_time, average_time, times, rest_after, send_off) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                        (new_task_id, segment.position, segment.description, segment.distance, segment.target_time, segment.average_time, json.dumps(segment.times) if segment.times else None, segment.rest_after, segment.send_off)
                     )
 
         except Exception as e:
@@ -143,8 +143,8 @@ class TrainingRepository:
 
                 for segment in task.segments:
                     cursor.execute(
-                        """INSERT INTO task_segments (task_id, position, description, distance, target_time, average_time, times) VALUES (?, ?, ?, ?, ?, ?, ?)""",
-                        (new_task_id, segment.position, segment.description, segment.distance, segment.target_time, segment.average_time, json.dumps(segment.times) if segment.times else None)
+                        """INSERT INTO task_segments (task_id, position, description, distance, target_time, average_time, times, rest_after, send_off) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                        (new_task_id, segment.position, segment.description, segment.distance, segment.target_time, segment.average_time, json.dumps(segment.times) if segment.times else None, segment.rest_after, segment.send_off)
                     )
 
         except Exception:

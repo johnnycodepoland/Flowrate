@@ -14,7 +14,7 @@ You log a session the way it was swum (tasks, repeats, rest, split times, RPE), 
 
 Built solo, from idea to TestFlight, in about three months. The app UI is in Polish.
 
-> **Status:** beta on iOS via TestFlight. Public App Store release planned.
+> **Status:** beta on iOS (TestFlight) and Android (closed testing on Google Play, since 29.11.2026). Public store releases planned.
 
 ## Features
 
@@ -64,10 +64,10 @@ The model came from several iterations tested on real training sessions and grou
 |---|---|
 | Mobile app | React Native, Expo (SDK 57), Expo Router, TypeScript/JavaScript |
 | Backend | Python 3.11, FastAPI, SQLite |
-| Auth | bcrypt password hashing, JWT (PyJWT), token in iOS Keychain (`expo-secure-store`) |
+| Auth | bcrypt password hashing, JWT (PyJWT), token in iOS Keychain / Android Keystore (`expo-secure-store`) |
 | Tests | pytest |
 | Hosting | Railway (backend + persistent volume for SQLite) |
-| Builds | EAS Build / EAS Submit → TestFlight |
+| Builds | EAS Build / EAS Submit → TestFlight, Google Play (closed testing) |
 | Weather | Open-Meteo |
 
 ## Project structure
@@ -126,7 +126,7 @@ Point `API_URL` in `frontend/config.js` at your backend.
 
 ## Roadmap
 
-- Android version (Google Play), then App Store release,
+- public release on Google Play and the App Store,
 - account deletion, password reset and email verification,
 - strength sessions, competitions, trend charts.
 
