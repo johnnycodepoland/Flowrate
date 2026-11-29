@@ -55,6 +55,8 @@ class Database:
                 target_time REAL,
                 average_time REAL,
                 times TEXT,
+                rest_after REAL,
+                send_off REAL,
                 FOREIGN KEY (task_id) REFERENCES training_tasks (id))
                 """)
         
