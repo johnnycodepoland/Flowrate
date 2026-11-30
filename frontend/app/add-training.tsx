@@ -33,6 +33,7 @@ export default function AddTraining() {
     const [timeInput, setTimeInput] = useState("");
     const [hasTime, setHasTime] = useState(true);
     const [loading, setLoading] = useState(false);
+    const [manualDistance, setManualDistance] = useState("");
     const [fontLoaded] = useFonts({
         Montserrat_700Bold,
         Montserrat_400Regular,
@@ -271,13 +272,38 @@ export default function AddTraining() {
             );
             return;
         }
+
+        const enteredDistance = Number(manualDistance)
+        if (manualDistance.trim() !== "" && (Number.isNaN(enteredDistance) || enteredDistance <= 0)) {
+            Alert.alert(
+                "Dystans",
+                "Podany dystans jest niepoprawny",
+                [
+                    { text: "Ok", style: "cancel" },
+                ]
+            );
+            return;
+        }
         
         const finalTime = manualTime.trim() !== "" ? Math.round(Number(manualTime)) : Math.round(totalTime / 60)
+        const finalDistance = manualDistance.trim() !== "" ? Math.round(Number(manualDistance)) : totalDistance
 
         if (finalTime <= 0) {
             Alert.alert(
                 "Czas",
-                "Podaj czas treningu - odcinki nie mają czasów, więc nie da się go policzyć",
+                "Podaj czas treningu",
+                [
+                    { text: "Ok", style: "cancel" },
+                ]
+            );
+            return;
+
+        }
+
+        if (finalDistance <= 0) {
+            Alert.alert(
+                "Dystans",
+                "Podaj dystans treningu - nie dodano odcinków",
                 [
                     { text: "Ok", style: "cancel" },
                 ]
@@ -289,7 +315,7 @@ export default function AddTraining() {
         const newTraining = {
             date: date.toISOString().split("T")[0],
             time: finalTime,
-            distance: totalDistance,
+            distance: finalDistance,
             RPE: rpe,
             tasks: allTasks,
         };
@@ -336,6 +362,14 @@ export default function AddTraining() {
                             onChangeText={setManualTime}
                             keyboardType="number-pad"
                         />
+                        <Text style={styles.label}>Dystans treningu (metry)</Text>
+                        <TextInput
+                            style={styles.input}
+                            placeholder="np. 1500"
+                            value={manualDistance}
+                            onChangeText={setManualDistance}
+                            keyboardType="number-pad"
+                        />
                         <Text style={styles.hint}>Zostaw puste, żeby policzyć z segmentów.</Text>
                         <Text style={styles.label}>RPE sesji: {rpe} – {RPE_LABELS[rpe]}</Text>
                         <Slider
@@ -366,9 +400,13 @@ export default function AddTraining() {
                                 }}
                             />
                         )}
-                        <Pressable style={styles.nextButton} onPress={() => setStep(2)}>
-                            <Text style={styles.nextButtonText}>Dalej</Text>
+                        <Pressable style={[styles.primaryButton, loading && { opacity: 0.5 }]} disabled={loading} onPress={handleSave}>
+                            <Text style={styles.primaryButtonText}>{loading ? "Zapisywanie..." : "Zapisz trening"}</Text>
                         </Pressable>
+                        <Pressable style={styles.secondaryButton} disabled={loading} onPress={() => setStep(2)}>
+                            <Text style={styles.secondaryButtonText}>Dodaj serie</Text>
+                        </Pressable>
+                        <Text style={styles.hint}>Dodanie serii pozwoli dokładniej ocenić obciążenie</Text>
                     </>
                 )}
 
@@ -465,14 +503,14 @@ export default function AddTraining() {
                             </View>
                         </ScrollView>
                         <View style={styles.footer}>
-                            <Pressable style={[styles.nextButton, { marginTop: 0 }]} onPress={() => setModalVisible(true)}>
-                                <Text style={styles.nextButtonText}>Dodaj nowy segment</Text>
+                            <Pressable style={[styles.primaryButton, { marginTop: 0 }]} onPress={() => setModalVisible(true)}>
+                                <Text style={styles.primaryButtonText}>Dodaj nowy segment</Text>
                             </Pressable>
-                            <Pressable style={[styles.nextButton, { marginTop: 0 }]} onPress={handleAddTask}>
-                                <Text style={styles.nextButtonText}>Dodaj kolejne zadanie</Text>
+                            <Pressable style={[styles.primaryButton, { marginTop: 0 }]} onPress={handleAddTask}>
+                                <Text style={styles.primaryButtonText}>Dodaj kolejne zadanie</Text>
                             </Pressable>
-                            <Pressable style={[styles.nextButton, { marginTop: 0 }]} onPress={handleSave} disabled={loading}>
-                                <Text style={styles.nextButtonText}>{loading ? "Zapisywanie..." : "Zapisz trening"}</Text>
+                            <Pressable style={[styles.primaryButton, { marginTop: 0 }]} onPress={handleSave} disabled={loading}>
+                                <Text style={styles.primaryButtonText}>{loading ? "Zapisywanie..." : "Zapisz trening"}</Text>
                             </Pressable>
                         </View>
                         <Modal
@@ -562,8 +600,8 @@ export default function AddTraining() {
                                                         onChangeText={setTimeInput}
                                                         keyboardType="decimal-pad"
                                                     />
-                                                    <Pressable style={[styles.nextButton, { marginTop: 0, paddingVertical: 12, paddingHorizontal: 20, borderRadius: 12 }]} onPress={handleAddTime}>
-                                                        <Text style={styles.nextButtonText}>Dodaj</Text>
+                                                    <Pressable style={[styles.primaryButton, { marginTop: 0, paddingVertical: 12, paddingHorizontal: 20, borderRadius: 12 }]} onPress={handleAddTime}>
+                                                        <Text style={styles.primaryButtonText}>Dodaj</Text>
                                                     </Pressable>
                                                 </View>
                                                 {times.length > 0 && (
@@ -581,8 +619,8 @@ export default function AddTraining() {
                                         )}
                                     </>
                                 )}
-                                <Pressable style={[styles.nextButton, { marginTop: 12 }]} onPress={handleAddSegment}>
-                                    <Text style={styles.nextButtonText}>Zatwierdź</Text>
+                                <Pressable style={[styles.primaryButton, { marginTop: 12 }]} onPress={handleAddSegment}>
+                                    <Text style={styles.primaryButtonText}>Zatwierdź</Text>
                                 </Pressable>
                             </ScrollView>
                         </Modal>
@@ -628,16 +666,30 @@ const styles = StyleSheet.create({
         paddingHorizontal: 14,
         alignSelf: "flex-start"
     },
-    nextButton: {
+    primaryButton: {
         backgroundColor: "#6366F1",
         borderRadius: 16,
         paddingVertical: 14,
         alignItems: "center",
         marginTop: 40
     },
-    nextButtonText: {
+    primaryButtonText: {
         color: "#FFFFFF",
         fontSize: 18,
+        fontFamily: "Montserrat_700Bold"
+    },
+    secondaryButton: {
+        backgroundColor: "transparent",
+        borderWidth: 1.5,
+        borderColor: "#6366F1",
+        borderRadius: 16,
+        paddingVertical: 14,
+        alignItems: "center",
+        marginTop: 12
+    },
+    secondaryButtonText: {
+        color: "#6366F1",
+        fontSize: 16,
         fontFamily: "Montserrat_700Bold"
     },
     modalContent: {
