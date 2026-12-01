@@ -362,6 +362,7 @@ export default function AddTraining() {
                             onChangeText={setManualTime}
                             keyboardType="number-pad"
                         />
+                        <Text style={styles.hint}>Wymagane, jeśli nie dodajesz serii</Text>
                         <Text style={styles.label}>Dystans treningu (metry)</Text>
                         <TextInput
                             style={styles.input}
@@ -370,7 +371,7 @@ export default function AddTraining() {
                             onChangeText={setManualDistance}
                             keyboardType="number-pad"
                         />
-                        <Text style={styles.hint}>Zostaw puste, żeby policzyć z segmentów.</Text>
+                        <Text style={styles.hint}>Wymagane, jeśli nie dodajesz serii</Text>
                         <Text style={styles.label}>RPE sesji: {rpe} – {RPE_LABELS[rpe]}</Text>
                         <Slider
                             style={{ width: "100%", height: 40 }}
