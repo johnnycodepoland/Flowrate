@@ -130,45 +130,54 @@ export default function TrainingDetails() {
                     <Text style={styles.statNumber}>{training.distance} m</Text>
                 </View>
             </View>
-            <Text style={styles.sectionTitle}>Zadania</Text>
-            <View style={styles.tasksList}>
-                {training.tasks.map((task, index) => (
-                    <Pressable key={index} style={styles.taskCard} onPress={() => toggleExpand(index)}>
-                        <Text style={styles.taskTitle}>{task.description}</Text>
-                        <View style={styles.taskDetailsRow}>
-                            <View style={styles.taskDetailItem}>
-                                <MaterialCommunityIcons name="map-marker-distance" size={18} color="#1A1A1A" />
-                                <Text style={styles.taskDetailText}>{getRepDistance(task)} m</Text>
-                            </View>
-                            <View style={styles.taskDetailItem}>
-                                <MaterialCommunityIcons name="pause-circle-outline" size={18} color="#1A1A1A" />
-                                <Text style={styles.taskDetailText}>{task.task_break}s</Text>
-                            </View>
-                            {hasAnyTime(task) && (
+            <Text style={styles.sectionTitle}>Serie</Text>
+            {training.tasks.length > 0 ? (
+                <View style={styles.tasksList}>
+                    {training.tasks.map((task, index) => (
+                        <Pressable key={index} style={styles.taskCard} onPress={() => toggleExpand(index)}>
+                            <Text style={styles.taskTitle}>{task.description}</Text>
+                            <View style={styles.taskDetailsRow}>
                                 <View style={styles.taskDetailItem}>
-                                    <MaterialCommunityIcons name="speedometer" size={18} color="#1A1A1A" />
-                                    <Text style={styles.taskDetailText}>{getRepTime(task)}s</Text>
+                                    <MaterialCommunityIcons name="map-marker-distance" size={18} color="#1A1A1A" />
+                                    <Text style={styles.taskDetailText}>{getRepDistance(task)} m</Text>
+                                </View>
+                                <View style={styles.taskDetailItem}>
+                                    <MaterialCommunityIcons name="pause-circle-outline" size={18} color="#1A1A1A" />
+                                    <Text style={styles.taskDetailText}>{task.task_break}s</Text>
+                                </View>
+                                {hasAnyTime(task) && (
+                                    <View style={styles.taskDetailItem}>
+                                        <MaterialCommunityIcons name="speedometer" size={18} color="#1A1A1A" />
+                                        <Text style={styles.taskDetailText}>{getRepTime(task)}s</Text>
+                                    </View>
+                                )}
+                            </View>
+                            {expandedIndex === index && (
+                                <View style={styles.segmentsContainer}>
+                                    {task.segments.map((segment, position) => (
+                                        <View key={segment.position}>
+                                            <Text style={styles.segmentText}>{segment.description}: {segment.distance}m, {segment.target_time !== null ? `${segment.target_time}s → ${segment.average_time}s` : `bez czasu`}</Text>
+                                            {segment.times && segment.times.length > 0 && (
+                                                <Text style={styles.timesText}>{segment.times.join(" · ")}</Text>
+                                            )}
+                                        </View>
+                                    ))}
                                 </View>
                             )}
-                        </View>
-                        {expandedIndex === index && (
-                            <View style={styles.segmentsContainer}>
-                                {task.segments.map((segment, position) => (
-                                    <View key={segment.position}>
-                                        <Text style={styles.segmentText}>{segment.description}: {segment.distance}m, {segment.target_time !== null ? `${segment.target_time}s → ${segment.average_time}s` : `bez czasu`}</Text>
-                                        {segment.times && segment.times.length > 0 && (
-                                            <Text style={styles.timesText}>{segment.times.join(" · ")}</Text>
-                                        )}
-                                    </View>
-                                ))}
-                            </View>
-                        )}
+                        </Pressable>
+                    ))}
+                </View>
+            ) : (
+                <>
+                    <Text style={styles.emptyText}>Dodaj serie z czasami, żeby dokładniej policzyć obciążenie</Text>
+                    <Pressable style={styles.secondaryButton} onPress={() => router.push(`/edit-training/${id}`)}>
+                        <Text style={styles.secondaryButtonText}>Dodaj serie</Text>
                     </Pressable>
-                ))}
-            </View>
+                </>
+            )}
         </ScrollView>
     )
-}
+};
 
 const styles = StyleSheet.create({
     container: {
@@ -305,5 +314,24 @@ const styles = StyleSheet.create({
         fontsize: 12,
         fontFamily: "Inter_400Regular",
         marginTop: 2
+    },
+    emptyText: {
+        color: "#6B7280",
+        fontFamily: "Inter_400Regular",
+        fontSize: 14
+    },
+    secondaryButton: {
+        backgroundColor: "transparent",
+        borderWidth: 1.5,
+        borderColor: "#6366F1",
+        borderRadius: 16,
+        paddingVertical: 14,
+        alignItems: "center",
+        marginTop: 12
+    },
+    secondaryButtonText: {
+        color: "#6366F1",
+        fontSize: 16,
+        fontFamily: "Montserrat_700Bold"
     }
 })
