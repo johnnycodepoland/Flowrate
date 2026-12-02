@@ -283,6 +283,9 @@ def calculate_percentage_fatigue(trainings_with_tasks, personal_bests):
 
     internal_percentage_fatigue = min(100, (rpe_sum / int_denominator) * 100)
 
+    if fatigue_sum == 0:
+        return internal_percentage_fatigue, external_percentage_fatigue, internal_percentage_fatigue
+
     average_percentage_fatigue = (external_percentage_fatigue + internal_percentage_fatigue) / 2
 
     return average_percentage_fatigue, external_percentage_fatigue, internal_percentage_fatigue
