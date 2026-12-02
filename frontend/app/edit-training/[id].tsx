@@ -11,9 +11,9 @@ import { parseDecimal, hasAnyTime, showError, RPE_LABELS } from "../../utils";
 import { apiFetch } from "../../api";
 
 export default function AddTraining() {
-    const { id } = useLocalSearchParams();
+    const { id, step: initalStep } = useLocalSearchParams();
     const router = useRouter();
-    const [step, setStep] = useState(1);
+    const [step, setStep] = useState(initalStep === "2" ? 2 : 1);
     const [rpe, setRpe] = useState(5);
     const [date, setDate] = useState(new Date());
     const formattedDate = date.toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });

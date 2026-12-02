@@ -170,7 +170,7 @@ export default function TrainingDetails() {
             ) : (
                 <>
                     <Text style={styles.emptyText}>Dodaj serie z czasami, żeby dokładniej policzyć obciążenie</Text>
-                    <Pressable style={styles.secondaryButton} onPress={() => router.push(`/edit-training/${id}`)}>
+                    <Pressable style={styles.secondaryButton} onPress={() => router.push(`/edit-training/${id}?step=2`)}>
                         <Text style={styles.secondaryButtonText}>Dodaj serie</Text>
                     </Pressable>
                 </>
