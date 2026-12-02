@@ -1,5 +1,5 @@
 import pytest
-from backend.services.training_load import get_pb_speed, get_critical_speed, segment_intensity, get_segment_speed, segment_reserve_usage, task_density, task_load, training_load, load_denominator, decayed_sum, robust_peak, segment_rest
+from backend.services.training_load import get_pb_speed, get_critical_speed, segment_intensity, get_segment_speed, segment_reserve_usage, task_density, task_load, training_load, load_denominator, decayed_sum, robust_peak, segment_rest, calculate_percentage_fatigue
 from backend.models.training import TaskSegmentsCreate, TrainingTaskCreate, TrainingCreate
 from datetime import date
 import math
@@ -264,3 +264,14 @@ def test_task_density_break_on_the_first_segment_makes_density_lower():
     task_2 = TrainingTaskCreate(description="text", task_reps=4, task_break=30, segments=[segment_1_task_2, segment_2_task_2])
 
     assert task_density(task_1) > task_density(task_2)
+
+def test_percentage_fatigue_without_external_load():
+    trainings_with_tasks = [{"id": 1, "date": date.today(), "time": 60, "distance": 2000, "RPE": 6, "tasks": []}]
+
+    personal_bests = {}
+
+    ring, external_load, internal_load = calculate_percentage_fatigue(trainings_with_tasks, personal_bests)
+
+    assert external_load == 0
+    assert ring == internal_load
+    assert internal_load > 0
