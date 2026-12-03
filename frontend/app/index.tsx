@@ -145,11 +145,11 @@ export default function Index() {
                     )  : trainings.slice(0, 6).map((training, index) => (
                     <Pressable key={training.id} style={styles.activityRow} onPress={() => router.push(`/training/${training.id}`)}>
                         <View style={styles.iconBadge}>
-                            <MaterialCommunityIcons name="swim" size={28} color="#FFFFFF" />
+                            <Text style={styles.rpeDescription}>RPE</Text>
                             <Text style={styles.iconBadgeText}>{training.RPE}</Text>
                         </View>
-                        <Text style={styles.activityTitle}>Pływanie</Text>
-                        <Text style={styles.activityTime}>{training.time} min</Text>
+                        <Text style={styles.activityTitle}>{new Date(training.date).toLocaleDateString("pl-PL", { day: "numeric", month: "long"})}</Text>
+                        <Text style={styles.activityTime}>{training.distance} m</Text>
                     </Pressable>
                 ))}
             </View>
@@ -253,8 +253,8 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         paddingVertical: 8,
         paddingHorizontal: 10,
-        borderWidth: 1,
-        borderColor: "#1A1A1A",
+        borderWidth: 0,
+        backgroundColor: "#FFFFFF",
         borderRadius: 14,
         alignItems: "center"
     },
@@ -348,5 +348,12 @@ const styles = StyleSheet.create({
         color: "#FFFFFF",
         fontSize: 18,
         fontFamily: "Inter_400Regular"
+    },
+    rpeDescription: {
+        fontSize: 13,
+        letterSpacing: 1,
+        opacity: 0.8,
+        color: "#FFFFFF",
+        fontFamily: "Inter_700Bold"
     }
 })
