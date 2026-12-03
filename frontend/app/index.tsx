@@ -122,7 +122,7 @@ export default function Index() {
                     }
                 </View>
             </View>
-            {missingPersonalBests && (
+            {missingPersonalBests && trainings.length > 0 (
                 <Pressable style={styles.missingCard} onPress={() => router.push("/personal-bests")}>
                     <Text style={styles.missingCardText}>Uzupełnij rekordy na 200 i 400m, żeby zacząć liczyć obciążenie</Text>
                     <Ionicons name={"chevron-forward"} size={20} color="#6366F1" />
@@ -135,7 +135,14 @@ export default function Index() {
                 </Pressable>
             </View>
             <View style={styles.activityCard}>
-                {trainings.length === 0 ? (<Text style={styles.emptyText}>Brak treningów. Dodaj pierwszy przyciskiem +</Text>) : trainings.slice(0, 6).map((training, index) => (
+                {trainings.length === 0 ? (
+                    <>
+                        <Text style={styles.emptyText}>Zacznij od pierwszego treningu: wystarczy czas, dystans i RPE</Text>
+                        <Pressable style={[styles.primaryButton, { marginTop: 16}]} onPress={() => router.push("/add-training")}>
+                            <Text style={styles.primaryButtonText}>Dodaj pierwszy trening</Text>
+                        </Pressable>
+                    </>
+                    )  : trainings.slice(0, 6).map((training, index) => (
                     <Pressable key={training.id} style={styles.activityRow} onPress={() => router.push(`/training/${training.id}`)}>
                         <View style={styles.iconBadge}>
                             <MaterialCommunityIcons name="swim" size={28} color="#FFFFFF" />
@@ -329,5 +336,17 @@ const styles = StyleSheet.create({
         textAlign: "center",
         fontSize: 14,
         fontFamily: "Montserrat_400Regular"
+    },
+    primaryButton: {
+        backgroundColor: "#6366F1",
+        borderRadius: 16,
+        paddingVertical: 14,
+        alignItems: "center",
+        marginTop: 40
+    },
+    primaryButtonText: {
+        color: "#FFFFFF",
+        fontSize: 18,
+        fontFamily: "Inter_400Regular"
     }
 })
