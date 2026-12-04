@@ -123,7 +123,7 @@ export default function AddTraining() {
         if (currentSegments.length === 0) {
             Alert.alert(
                 "Trening",
-                "Nie dodano żadnego segmentu",
+                "Nie dodano żadnego odcinka",
                 [
                     { text: "Ok", style: "cancel" },
                 ]
@@ -132,7 +132,7 @@ export default function AddTraining() {
         }
 
         if (taskDescription.trim() === "") {
-            showError("Podaj opis zadania")
+            showError("Podaj opis serii")
             return;
         }
 
@@ -183,7 +183,7 @@ export default function AddTraining() {
         }
 
         if (!(Number(distance) > 0)) {
-            showError('Podaj dystans segmentu')
+            showError('Podaj dystans odcinka')
             return;
         }
 
@@ -443,7 +443,7 @@ export default function AddTraining() {
                         </ScrollView>
                         <View style={styles.footer}>
                             <Pressable style={[styles.primaryButton, { marginTop: 0 }]} onPress={() => setTaskModalVisible(true)}>
-                                <Text style={styles.primaryButtonText}>Dodaj nowe zadanie</Text>
+                                <Text style={styles.primaryButtonText}>Dodaj nową serię</Text>
                             </Pressable>
                             <Pressable style={[styles.primaryButton, { marginTop: 0 }]} onPress={handleSave} disabled={loading}>
                                 <Text style={styles.primaryButtonText}>{loading ? "Zapisywanie..." : "Zapisz trening"}</Text>
@@ -460,10 +460,10 @@ export default function AddTraining() {
                                     <Pressable onPress={() => handleCloseTaskModal()} style={{ padding: 20, alignSelf: "flex-end" }}>
                                         <Ionicons name="close" size={28} color="#1A1A1A" />
                                     </Pressable>
-                                    <Text style={styles.label}>Opis zadania</Text>
+                                    <Text style={styles.label}>Opis serii</Text>
                                     <TextInput
                                         style={styles.input}
-                                        placeholder="np. 8x50m"
+                                        placeholder="np. 8×50 kraul"
                                         value={taskDescription}
                                         onChangeText={setTaskDescription}
                                     />
@@ -477,7 +477,7 @@ export default function AddTraining() {
                                         keyboardType="number-pad"
                                     />
 
-                                    <Text style={styles.label}>Przerwa (s)</Text>
+                                    <Text style={styles.label}>Przerwa między powtórzeniami (s)</Text>
                                     <TextInput
                                         style={styles.input}
                                         placeholder="domyślnie 0"
@@ -513,7 +513,7 @@ export default function AddTraining() {
                                         ))}
                                     </View>
                                     <Pressable style={styles.primaryButton} onPress={() => setSegmentModalVisible(true)}>
-                                        <Text style={styles.primaryButtonText}>Dodaj nowy segment</Text>
+                                        <Text style={styles.primaryButtonText}>Dodaj odcinek</Text>
                                     </Pressable>
                                     <Pressable style={[styles.primaryButton, { marginTop: 12 }]} onPress={handleAddTask}>
                                         <Text style={styles.primaryButtonText}>Zatwierdź</Text>
@@ -528,15 +528,15 @@ export default function AddTraining() {
                                             <Pressable onPress={() => setSegmentModalVisible(false)} style={{ padding: 20, alignSelf: "flex-end" }}>
                                                 <Ionicons name="close" size={28} color="#1A1A1A" />
                                             </Pressable>
-                                            <Text style={styles.label}>Opis segmentu</Text>
+                                            <Text style={styles.label}>Opis odcinka (opcjonalnie)</Text>
                                             <TextInput
                                                 style={styles.input}
-                                                placeholder="np. szybko"
+                                                placeholder="np. grzbiet"
                                                 value={segmentDescription}
                                                 onChangeText={setSegmentDescription}
                                             />
 
-                                            <Text style={styles.label}>Dystans segmentu (m)</Text>
+                                            <Text style={styles.label}>Dystans odcinka (m)</Text>
                                             <TextInput
                                                 style={styles.input}
                                                 placeholder="np. 50"
@@ -544,6 +544,7 @@ export default function AddTraining() {
                                                 onChangeText={setDistance}
                                                 keyboardType="number-pad"
                                             />
+                                            <Text style={styles.hint}>Odcinek = dystans jednego powtórzenia</Text>
 
                                             <View style={{ flexDirection: "row", gap: 8, marginTop: 20 }}>
                                                 <Pressable
@@ -557,6 +558,7 @@ export default function AddTraining() {
                                                     <Text style={hasTime === false && { color: "#FFFFFF" }}>Bez czasu</Text>
                                                 </Pressable>
                                             </View>
+                                            <Text style={styles.hint}>Nogi, ręce, inne style → Bez czasu</Text>
 
                                             {hasTime && (
                                                 <>

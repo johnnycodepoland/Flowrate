@@ -67,7 +67,7 @@ export default function AddTraining() {
 
         Alert.alert(
             "Odrzucić trening?",
-            "Wpisane zadania nie zostaną zapisane",
+            "Wpisane serie nie zostaną zapisane",
             [
                 { text: "Tak", onPress: () => exitScreen(), style: "destructive"},
                 { text: "Nie", style: "cancel" },
@@ -105,7 +105,7 @@ export default function AddTraining() {
         if (currentSegments.length === 0) {
             Alert.alert(
                 "Trening",
-                "Nie dodano żadnego segmentu",
+                "Nie dodano żadnego odcinka",
                 [
                     { text: "Ok", style: "cancel" },
                 ]
@@ -114,7 +114,7 @@ export default function AddTraining() {
         }
 
         if (taskDescription.trim() === "") {
-            showError("Podaj opis zadania")
+            showError("Podaj opis serii")
             return;
         }
 
@@ -164,7 +164,7 @@ export default function AddTraining() {
         }
 
         if (!(Number(distance) > 0)) {
-            showError('Podaj dystans segmentu')
+            showError('Podaj dystans odcinka')
             return;
         }
 
@@ -226,7 +226,7 @@ export default function AddTraining() {
             if (currentSegments.length === 0) {
                 Alert.alert(
                     "Trening",
-                    "Nie dodano żadnego segmentu",
+                    "Nie dodano żadnego odcinka",
                     [
                         { text: "Ok", style: "cancel" },
                     ]
@@ -235,7 +235,7 @@ export default function AddTraining() {
             }
 
             if (taskDescription.trim() === "") {
-                showError("Podaj opis zadania")
+                showError("Podaj opis serii")
                 return;
             }
 
@@ -362,7 +362,7 @@ export default function AddTraining() {
                             onChangeText={setManualTime}
                             keyboardType="number-pad"
                         />
-                        <Text style={styles.hint}>Wyczyść, żeby policzyć z serii</Text>
+                        <Text style={styles.hint}>Wymagane, jeśli nie dodajesz serii</Text>
                         <Text style={styles.label}>Dystans treningu (metry)</Text>
                         <TextInput
                             style={styles.input}
@@ -371,7 +371,7 @@ export default function AddTraining() {
                             onChangeText={setManualDistance}
                             keyboardType="number-pad"
                         />
-                        <Text style={styles.hint}>Wyczyść, żeby policzyć z serii</Text>
+                        <Text style={styles.hint}>Wymagane, jeśli nie dodajesz serii</Text>
                         <Text style={styles.label}>RPE sesji: {rpe} – {RPE_LABELS[rpe]}</Text>
                         <Slider
                             style={{ width: "100%", height: 40 }}
@@ -416,7 +416,7 @@ export default function AddTraining() {
                         <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
                             {tasks.length > 0 && (
                                 <>
-                                    <Text style={styles.label}>Zadania</Text>
+                                    <Text style={styles.label}>Serie</Text>
                                     <View style={[styles.tasksList, { marginTop: 0 }]}>
                                         {tasks.map((task, index) => (
                                             <Swipeable
@@ -451,10 +451,10 @@ export default function AddTraining() {
                                     </View>
                                 </>
                             )}
-                            <Text style={styles.label}>Opis zadania</Text>
+                            <Text style={styles.label}>Opis serii</Text>
                             <TextInput
                                 style={styles.input}
-                                placeholder="np. 8x50m"
+                                placeholder="np. 8×50 kraul"
                                 value={taskDescription}
                                 onChangeText={setTaskDescription}
                             />
@@ -468,7 +468,7 @@ export default function AddTraining() {
                                 keyboardType="number-pad"
                             />
 
-                            <Text style={styles.label}>Przerwa (s)</Text>
+                            <Text style={styles.label}>Przerwa między powtórzeniami (s)</Text>
                             <TextInput
                                 style={styles.input}
                                 placeholder="domyślnie 0"
@@ -505,10 +505,10 @@ export default function AddTraining() {
                         </ScrollView>
                         <View style={styles.footer}>
                             <Pressable style={[styles.primaryButton, { marginTop: 0 }]} onPress={() => setModalVisible(true)}>
-                                <Text style={styles.primaryButtonText}>Dodaj nowy segment</Text>
+                                <Text style={styles.primaryButtonText}>Dodaj odcinek</Text>
                             </Pressable>
                             <Pressable style={[styles.primaryButton, { marginTop: 0 }]} onPress={handleAddTask}>
-                                <Text style={styles.primaryButtonText}>Dodaj kolejne zadanie</Text>
+                                <Text style={styles.primaryButtonText}>Dodaj kolejną serię</Text>
                             </Pressable>
                             <Pressable style={[styles.primaryButton, { marginTop: 0 }]} onPress={handleSave} disabled={loading}>
                                 <Text style={styles.primaryButtonText}>{loading ? "Zapisywanie..." : "Zapisz trening"}</Text>
@@ -524,22 +524,23 @@ export default function AddTraining() {
                                 <Pressable onPress={() => setModalVisible(false)} style={{ padding: 20, alignSelf: "flex-end" }}>
                                     <Ionicons name="close" size={28} color="#1A1A1A" />
                                 </Pressable>
-                                <Text style={styles.label}>Opis segmentu</Text>
+                                <Text style={styles.label}>Opis odcinka (opcjonalnie)</Text>
                                 <TextInput
                                     style={styles.input}
-                                    placeholder="np. szybko"
+                                    placeholder="np. grzbiet"
                                     value={segmentDescription}
                                     onChangeText={setSegmentDescription}
                                 />
 
-                                <Text style={styles.label}>Dystans segmentu (m)</Text>
+                                <Text style={styles.label}>Dystans odcinka (m)</Text>
                                 <TextInput
                                     style={styles.input}
-                                    placeholder="np. 1000"
+                                    placeholder="np. 50"
                                     value={distance}
                                     onChangeText={setDistance}
                                     keyboardType="number-pad"
                                 />
+                                <Text style={styles.hint}>Odcinek = dystans jednego powtórzenia</Text>
 
                                 <View style={{ flexDirection: "row", gap: 8, marginTop: 20 }}>
                                     <Pressable
@@ -553,6 +554,7 @@ export default function AddTraining() {
                                         <Text style={hasTime === false && { color: "#FFFFFF" }}>Bez czasu</Text>
                                     </Pressable>
                                 </View>
+                                <Text style={styles.hint}>Nogi, ręce, inne style → Bez czasu</Text>
 
                                 {hasTime && (
                                     <>
