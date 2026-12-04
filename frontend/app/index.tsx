@@ -8,6 +8,7 @@ import * as Location from "expo-location";
 import { API_URL } from "../config";
 import { apiFetch, fetchWithTimeout } from "../api";
 import { showError } from "@/utils";
+import TrainingRow from "../components/TrainingRow"
 
 export default function Index() {
     const today = new Date().toLocaleDateString("pl-PL", { day: "numeric", month: "long" });
@@ -143,14 +144,7 @@ export default function Index() {
                         </Pressable>
                     </>
                     )  : trainings.slice(0, 6).map((training, index) => (
-                    <Pressable key={training.id} style={styles.activityRow} onPress={() => router.push(`/training/${training.id}`)}>
-                        <View style={styles.iconBadge}>
-                            <Text style={styles.rpeDescription}>RPE</Text>
-                            <Text style={styles.iconBadgeText}>{training.RPE}</Text>
-                        </View>
-                        <Text style={styles.activityTitle}>{new Date(training.date).toLocaleDateString("pl-PL", { day: "numeric", month: "long"})}</Text>
-                        <Text style={styles.activityTime}>{training.distance} m</Text>
-                    </Pressable>
+                        <TrainingRow key={training.id} training={training} />
                 ))}
             </View>
             {trainings.length > 0 &&
