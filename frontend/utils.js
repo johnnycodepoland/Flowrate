@@ -26,7 +26,7 @@ export const parseTime = (text) => {
     if (changedText.includes(":")) {
         const changedTextSplit = changedText.split(":")
 
-        if (changedTextSplit.length !== 2 || Number(changedTextSplit[1] >= 60)) {
+        if (changedTextSplit.length !== 2 || Number(changedTextSplit[1]) >= 60) {
             return NaN
         }
 
