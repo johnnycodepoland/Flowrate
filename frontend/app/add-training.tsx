@@ -7,7 +7,7 @@ import { useFonts, Montserrat_700Bold, Montserrat_400Regular } from "@expo-googl
 import { Inter_700Bold, Inter_400Regular } from "@expo-google-fonts/inter";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { Swipeable, ScrollView } from "react-native-gesture-handler";
-import { parseDecimal, showError, hasAnyTime, RPE_LABELS } from "../utils";
+import { parseDecimal, showError, hasAnyTime, RPE_LABELS, createLocalId } from "../utils";
 import { apiFetch } from "../api";
 
 export default function AddTraining() {
@@ -133,6 +133,7 @@ export default function AddTraining() {
             task_reps: Number(reps),
             task_break: Number(breakSeconds),
             segments: currentSegments,
+            localId: createLocalId()
         };
         const updatedTasks = [...tasks, newTask];
         setTasks(updatedTasks);
@@ -185,6 +186,7 @@ export default function AddTraining() {
             target_time: hasTime ? parseDecimal(targetTime) : null,
             average_time: hasTime ? segmentAverage : null,
             times: timeMode === "each" && hasTime ? times : null,
+            localId: createLocalId()
         };
         const updatedSegments = [...currentSegments, newSegment];
         setCurrentSegments(updatedSegments);
@@ -253,7 +255,8 @@ export default function AddTraining() {
                 description: taskDescription,
                 task_reps: Number(reps),
                 task_break: Number(breakSeconds),
-                segments: currentSegments
+                segments: currentSegments,
+                localId: createLocalId()
             };
             allTasks = [...tasks, lastTask]
         }
@@ -420,7 +423,7 @@ export default function AddTraining() {
                                     <View style={[styles.tasksList, { marginTop: 0 }]}>
                                         {tasks.map((task, index) => (
                                             <Swipeable
-                                                key={index}
+                                                key={task.localId}
                                                 renderRightActions={() => (
                                                     <Pressable style={styles.deleteAction} onPress={() => handleRemoveTask(index)}>
                                                         <Text style={styles.deleteActionText}>Usuń</Text>
@@ -479,7 +482,7 @@ export default function AddTraining() {
                             <View style={styles.tasksList}>
                                 {currentSegments.map((segment, index) => (
                                     <Swipeable
-                                        key={index}
+                                        key={segment.localId}
                                         renderRightActions={() => (
                                             <Pressable style={styles.deleteAction} onPress={() => handleRemoveSegment(index)}>
                                                 <Text style={styles.deleteActionText}>Usuń</Text>

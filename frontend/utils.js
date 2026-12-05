@@ -1,5 +1,7 @@
 import {Alert} from "react-native";
 
+let localIdCounter = 0
+
 export const parseDecimal = (text) => {
     const changedText = text.replace(",", ".")
     return Number(changedText)
@@ -70,3 +72,8 @@ export const RPE_LABELS = {
     9: "prawie maksymalnie",
     10: "maksymalnie"
 };
+
+export const createLocalId = () => {
+    localIdCounter += 1
+    return localIdCounter
+}
