@@ -95,6 +95,7 @@ export default function PersonalBests() {
                 value={times[50]}
                 onChangeText={(text) => setTimes({ ...times, 50: text })}
                 keyboardType="numbers-and-punctuation"
+                placeholderTextColor="#9CA3AF"
             />
             <Text style={styles.label}>Czas na 100m stylem dowolnym</Text>
             <TextInput
@@ -103,6 +104,7 @@ export default function PersonalBests() {
                 value={times[100]}
                 onChangeText={(text) => setTimes({ ...times, 100: text })}
                 keyboardType="numbers-and-punctuation"
+                placeholderTextColor="#9CA3AF"
             />
             <Text style={styles.label}>Czas na 200m stylem dowolnym</Text>
             <TextInput
@@ -111,6 +113,7 @@ export default function PersonalBests() {
                 value={times[200]}
                 onChangeText={(text) => setTimes({ ...times, 200: text })}
                 keyboardType="numbers-and-punctuation"
+                placeholderTextColor="#9CA3AF"
             />
             <Text style={styles.label}>Czas na 400m stylem dowolnym</Text>
             <TextInput
@@ -119,6 +122,7 @@ export default function PersonalBests() {
                 value={times[400]}
                 onChangeText={(text) => setTimes({ ...times, 400: text })}
                 keyboardType="numbers-and-punctuation"
+                placeholderTextColor="#9CA3AF"
             />
             <Pressable style={[styles.nextButton, { marginTop: 12 }]} onPress={handleSave}>
                 <Text style={styles.nextButtonText}>Zatwierdź</Text>

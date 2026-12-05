@@ -364,6 +364,7 @@ export default function AddTraining() {
                             value={manualTime}
                             onChangeText={setManualTime}
                             keyboardType="number-pad"
+                            placeholderTextColor="#9CA3AF"
                         />
                         <Text style={styles.hint}>Wymagane, jeśli nie dodajesz serii</Text>
                         <Text style={styles.label}>Dystans treningu (metry)</Text>
@@ -373,6 +374,7 @@ export default function AddTraining() {
                             value={manualDistance}
                             onChangeText={setManualDistance}
                             keyboardType="number-pad"
+                            placeholderTextColor="#9CA3AF"
                         />
                         <Text style={styles.hint}>Wymagane, jeśli nie dodajesz serii</Text>
                         <Text style={styles.label}>RPE sesji: {rpe} – {RPE_LABELS[rpe]}</Text>
@@ -460,6 +462,7 @@ export default function AddTraining() {
                                 placeholder="np. 8×50 kraul"
                                 value={taskDescription}
                                 onChangeText={setTaskDescription}
+                                placeholderTextColor="#9CA3AF"
                             />
 
                             <Text style={styles.label}>Liczba powtórzeń</Text>
@@ -469,6 +472,7 @@ export default function AddTraining() {
                                 value={taskReps}
                                 onChangeText={setTaskReps}
                                 keyboardType="number-pad"
+                                placeholderTextColor="#9CA3AF"
                             />
 
                             <Text style={styles.label}>Przerwa między powtórzeniami (s)</Text>
@@ -478,6 +482,7 @@ export default function AddTraining() {
                                 value={taskBreak}
                                 onChangeText={setTaskBreak}
                                 keyboardType="number-pad"
+                                placeholderTextColor="#9CA3AF"
                             />
                             <View style={styles.tasksList}>
                                 {currentSegments.map((segment, index) => (
@@ -533,6 +538,7 @@ export default function AddTraining() {
                                     placeholder="np. grzbiet"
                                     value={segmentDescription}
                                     onChangeText={setSegmentDescription}
+                                    placeholderTextColor="#9CA3AF"
                                 />
 
                                 <Text style={styles.label}>Dystans odcinka (m)</Text>
@@ -542,6 +548,7 @@ export default function AddTraining() {
                                     value={distance}
                                     onChangeText={setDistance}
                                     keyboardType="number-pad"
+                                    placeholderTextColor="#9CA3AF"
                                 />
                                 <Text style={styles.hint}>Odcinek = dystans jednego powtórzenia</Text>
 
@@ -568,6 +575,7 @@ export default function AddTraining() {
                                             value={targetTime}
                                             onChangeText={setTargetTime}
                                             keyboardType="decimal-pad"
+                                            placeholderTextColor="#9CA3AF"
                                         />
 
                                         <View style={{ flexDirection: "row", gap: 8, marginTop: 20 }}>
@@ -592,6 +600,7 @@ export default function AddTraining() {
                                                     value={averageTime}
                                                     onChangeText={setAverageTime}
                                                     keyboardType="decimal-pad"
+                                                    placeholderTextColor="#9CA3AF"
                                                 />
                                             </>
                                         )}
@@ -605,6 +614,7 @@ export default function AddTraining() {
                                                         value={timeInput}
                                                         onChangeText={setTimeInput}
                                                         keyboardType="decimal-pad"
+                                                        placeholderTextColor="#9CA3AF"
                                                     />
                                                     <Pressable style={[styles.primaryButton, { marginTop: 0, paddingVertical: 12, paddingHorizontal: 20, borderRadius: 12 }]} onPress={handleAddTime}>
                                                         <Text style={styles.primaryButtonText}>Dodaj</Text>
