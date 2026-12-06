@@ -31,7 +31,7 @@ export default function AddTraining() {
     const [timeMode, setTimeMode] = useState("average");
     const [timeInput, setTimeInput] = useState("");
     const [taskModalVisible, setTaskModalVisible] = useState(false);
-    const [segmentModalVisible, setSegmentModalVisible] = useState(false);
+    const [modalView, setModalView] = useState("task");
     const [manualTime, setManualTime] = useState("")
     const [hasTime, setHasTime] = useState(true);
     const [loading, setLoading] = useState(false);
@@ -54,7 +54,7 @@ export default function AddTraining() {
             return;
         }
 
-        if (initialSnapshot.current === JSON.stringify({date, manualTime, manualDistance, rpe, tasks})) {
+        if (initialSnapshot.current === JSON.stringify({ date, manualTime, manualDistance, rpe, tasks })) {
             exitScreen()
             return;
         }
@@ -63,7 +63,7 @@ export default function AddTraining() {
             "Odrzucić zmiany?",
             "Wpisane zmiany nie zostaną zapisane",
             [
-                { text: "Tak", onPress: () => exitScreen(), style: "destructive"},
+                { text: "Tak", onPress: () => exitScreen(), style: "destructive" },
                 { text: "Nie", style: "cancel" },
             ]
         )
@@ -114,6 +114,7 @@ export default function AddTraining() {
         setTaskBreak("");
         setCurrentSegments([]);
         setTaskModalVisible(false);
+        setModalView("task")
     }
 
     const handleAddTask = () => {
@@ -215,7 +216,7 @@ export default function AddTraining() {
         setAverageTime("");
         setTimes([]);
         setTimeInput("");
-        setSegmentModalVisible(false);
+        setModalView("task")
         setHasTime(true);
     };
 
@@ -458,193 +459,189 @@ export default function AddTraining() {
                             visible={taskModalVisible}
                             animationType="slide"
                             presentationStyle="pageSheet"
-                            onRequestClose={() => setTaskModalVisible(false)}
+                            onRequestClose={() => modalView === "segment" ? setModalView("task") : handleCloseTaskModal()}
                         >
-                            <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-                                <View style={styles.modalContent}>
-                                    <Pressable onPress={() => handleCloseTaskModal()} style={{ padding: 20, alignSelf: "flex-end" }}>
-                                        <Ionicons name="close" size={28} color="#1A1A1A" />
-                                    </Pressable>
-                                    <Text style={styles.label}>Opis serii</Text>
-                                    <TextInput
-                                        style={styles.input}
-                                        placeholder="np. 8×50 kraul"
-                                        value={taskDescription}
-                                        onChangeText={setTaskDescription}
-                                        placeholderTextColor="#9CA3AF"
-                                    />
+                            {modalView === "task" ? (
+                                <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+                                    <View style={styles.modalContent}>
+                                        <Pressable onPress={() => handleCloseTaskModal()} style={{ padding: 20, alignSelf: "flex-end" }}>
+                                            <Ionicons name="close" size={28} color="#1A1A1A" />
+                                        </Pressable>
+                                        <Text style={styles.label}>Opis serii</Text>
+                                        <TextInput
+                                            style={styles.input}
+                                            placeholder="np. 8×50 kraul"
+                                            value={taskDescription}
+                                            onChangeText={setTaskDescription}
+                                            placeholderTextColor="#9CA3AF"
+                                        />
 
-                                    <Text style={styles.label}>Liczba powtórzeń</Text>
-                                    <TextInput
-                                        style={styles.input}
-                                        placeholder="domyślnie 1"
-                                        value={taskReps}
-                                        onChangeText={setTaskReps}
-                                        keyboardType="number-pad"
-                                        placeholderTextColor="#9CA3AF"
-                                    />
+                                        <Text style={styles.label}>Liczba powtórzeń</Text>
+                                        <TextInput
+                                            style={styles.input}
+                                            placeholder="domyślnie 1"
+                                            value={taskReps}
+                                            onChangeText={setTaskReps}
+                                            keyboardType="number-pad"
+                                            placeholderTextColor="#9CA3AF"
+                                        />
 
-                                    <Text style={styles.label}>Przerwa między powtórzeniami (s)</Text>
-                                    <TextInput
-                                        style={styles.input}
-                                        placeholder="domyślnie 0"
-                                        value={taskBreak}
-                                        onChangeText={setTaskBreak}
-                                        keyboardType="number-pad"
-                                        placeholderTextColor="#9CA3AF"
-                                    />
+                                        <Text style={styles.label}>Przerwa między powtórzeniami (s)</Text>
+                                        <TextInput
+                                            style={styles.input}
+                                            placeholder="domyślnie 0"
+                                            value={taskBreak}
+                                            onChangeText={setTaskBreak}
+                                            keyboardType="number-pad"
+                                            placeholderTextColor="#9CA3AF"
+                                        />
 
-                                    <View style={styles.tasksList}>
-                                        {currentSegments.map((segment, index) => (
-                                            <Swipeable
-                                                key={segment.localId}
-                                                renderRightActions={() => (
-                                                    <Pressable style={styles.deleteAction} onPress={() => handleRemoveSegment(index)}>
-                                                        <Text style={styles.deleteActionText}>Usuń</Text>
-                                                    </Pressable>
-                                                )}
-                                            >
-                                                <View key={segment.position} style={styles.taskCard}>
-                                                    <Text style={styles.taskTitle}>{segment.description}</Text>
-                                                    <View style={styles.taskDetailsRow}>
-                                                        <View style={styles.taskDetailItem}>
-                                                            <MaterialCommunityIcons name="map-marker-distance" size={18} color="#1A1A1A" />
-                                                            <Text style={styles.taskDetailText}>{segment.distance} m</Text>
-                                                        </View>
-                                                        <View style={styles.taskDetailItem}>
-                                                            <MaterialCommunityIcons name="speedometer" size={18} color="#1A1A1A" />
-                                                            <Text style={styles.taskDetailText}>{segment.target_time !== null ? `${segment.target_time}s → ${segment.average_time}s` : "bez czasu"}</Text>
+                                        <View style={styles.tasksList}>
+                                            {currentSegments.map((segment, index) => (
+                                                <Swipeable
+                                                    key={segment.localId}
+                                                    renderRightActions={() => (
+                                                        <Pressable style={styles.deleteAction} onPress={() => handleRemoveSegment(index)}>
+                                                            <Text style={styles.deleteActionText}>Usuń</Text>
+                                                        </Pressable>
+                                                    )}
+                                                >
+                                                    <View key={segment.position} style={styles.taskCard}>
+                                                        <Text style={styles.taskTitle}>{segment.description}</Text>
+                                                        <View style={styles.taskDetailsRow}>
+                                                            <View style={styles.taskDetailItem}>
+                                                                <MaterialCommunityIcons name="map-marker-distance" size={18} color="#1A1A1A" />
+                                                                <Text style={styles.taskDetailText}>{segment.distance} m</Text>
+                                                            </View>
+                                                            <View style={styles.taskDetailItem}>
+                                                                <MaterialCommunityIcons name="speedometer" size={18} color="#1A1A1A" />
+                                                                <Text style={styles.taskDetailText}>{segment.target_time !== null ? `${segment.target_time}s → ${segment.average_time}s` : "bez czasu"}</Text>
+                                                            </View>
                                                         </View>
                                                     </View>
-                                                </View>
-                                            </Swipeable>
-                                        ))}
+                                                </Swipeable>
+                                            ))}
+                                        </View>
+                                        <Pressable style={styles.primaryButton} onPress={() => setModalView("segment")}>
+                                            <Text style={styles.primaryButtonText}>Dodaj odcinek</Text>
+                                        </Pressable>
+                                        <Pressable style={[styles.primaryButton, { marginTop: 12 }]} onPress={handleAddTask}>
+                                            <Text style={styles.primaryButtonText}>Zatwierdź</Text>
+                                        </Pressable>
                                     </View>
-                                    <Pressable style={styles.primaryButton} onPress={() => setSegmentModalVisible(true)}>
-                                        <Text style={styles.primaryButtonText}>Dodaj odcinek</Text>
+                                </TouchableWithoutFeedback>
+                            ) : (
+                                <ScrollView style={styles.modalContent} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets keyboardDismissMode="on-drag">
+                                    <Pressable onPress={() => setModalView("task")} style={{ padding: 20, alignSelf: "flex-end" }}>
+                                        <Ionicons name="close" size={28} color="#1A1A1A" />
                                     </Pressable>
-                                    <Pressable style={[styles.primaryButton, { marginTop: 12 }]} onPress={handleAddTask}>
-                                        <Text style={styles.primaryButtonText}>Zatwierdź</Text>
-                                    </Pressable>
-                                    <Modal
-                                        visible={segmentModalVisible}
-                                        animationType="slide"
-                                        presentationStyle="pageSheet"
-                                        onRequestClose={() => setSegmentModalVisible(false)}
-                                    >
-                                        <ScrollView style={styles.modalContent} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets keyboardDismissMode="on-drag">
-                                            <Pressable onPress={() => setSegmentModalVisible(false)} style={{ padding: 20, alignSelf: "flex-end" }}>
-                                                <Ionicons name="close" size={28} color="#1A1A1A" />
-                                            </Pressable>
-                                            <Text style={styles.label}>Opis odcinka (opcjonalnie)</Text>
-                                            <TextInput
-                                                style={styles.input}
-                                                placeholder="np. grzbiet"
-                                                value={segmentDescription}
-                                                onChangeText={setSegmentDescription}
-                                                placeholderTextColor="#9CA3AF"
-                                            />
+                                    <Text style={styles.label}>Opis odcinka (opcjonalnie)</Text>
+                                    <TextInput
+                                        style={styles.input}
+                                        placeholder="np. grzbiet"
+                                        value={segmentDescription}
+                                        onChangeText={setSegmentDescription}
+                                        placeholderTextColor="#9CA3AF"
+                                    />
 
-                                            <Text style={styles.label}>Dystans odcinka (m)</Text>
+                                    <Text style={styles.label}>Dystans odcinka (m)</Text>
+                                    <TextInput
+                                        style={styles.input}
+                                        placeholder="np. 50"
+                                        value={distance}
+                                        onChangeText={setDistance}
+                                        keyboardType="number-pad"
+                                        placeholderTextColor="#9CA3AF"
+                                    />
+                                    <Text style={styles.hint}>Odcinek = dystans jednego powtórzenia</Text>
+
+                                    <View style={{ flexDirection: "row", gap: 8, marginTop: 20 }}>
+                                        <Pressable
+                                            style={[styles.modeButton, hasTime === true && styles.modeButtonActive]}
+                                            onPress={() => setHasTime(true)}>
+                                            <Text style={hasTime === true && { color: "#FFFFFF" }}>Z czasem</Text>
+                                        </Pressable>
+                                        <Pressable
+                                            style={[styles.modeButton, hasTime === false && styles.modeButtonActive]}
+                                            onPress={() => setHasTime(false)}>
+                                            <Text style={hasTime === false && { color: "#FFFFFF" }}>Bez czasu</Text>
+                                        </Pressable>
+                                    </View>
+                                    <Text style={styles.hint}>Nogi, ręce, inne style → Bez czasu</Text>
+
+                                    {hasTime && (
+                                        <>
+                                            <Text style={styles.label}>Docelowy czas powtórzenia (s)</Text>
                                             <TextInput
                                                 style={styles.input}
-                                                placeholder="np. 50"
-                                                value={distance}
-                                                onChangeText={setDistance}
-                                                keyboardType="number-pad"
+                                                placeholder="np. 30"
+                                                value={targetTime}
+                                                onChangeText={setTargetTime}
+                                                keyboardType="decimal-pad"
                                                 placeholderTextColor="#9CA3AF"
                                             />
-                                            <Text style={styles.hint}>Odcinek = dystans jednego powtórzenia</Text>
 
                                             <View style={{ flexDirection: "row", gap: 8, marginTop: 20 }}>
                                                 <Pressable
-                                                    style={[styles.modeButton, hasTime === true && styles.modeButtonActive]}
-                                                    onPress={() => setHasTime(true)}>
-                                                    <Text style={hasTime === true && { color: "#FFFFFF" }}>Z czasem</Text>
+                                                    style={[styles.modeButton, timeMode === "average" && styles.modeButtonActive]}
+                                                    onPress={() => setTimeMode("average")}>
+                                                    <Text style={timeMode === "average" && { color: "#FFFFFF" }}>Średni</Text>
                                                 </Pressable>
                                                 <Pressable
-                                                    style={[styles.modeButton, hasTime === false && styles.modeButtonActive]}
-                                                    onPress={() => setHasTime(false)}>
-                                                    <Text style={hasTime === false && { color: "#FFFFFF" }}>Bez czasu</Text>
+                                                    style={[styles.modeButton, timeMode === "each" && styles.modeButtonActive]}
+                                                    onPress={() => setTimeMode("each")}>
+                                                    <Text style={timeMode === "each" && { color: "#FFFFFF" }}>Każde powtórzenie</Text>
                                                 </Pressable>
                                             </View>
-                                            <Text style={styles.hint}>Nogi, ręce, inne style → Bez czasu</Text>
 
-                                            {hasTime && (
+                                            {timeMode === "average" && (
                                                 <>
-                                                    <Text style={styles.label}>Docelowy czas powtórzenia (s)</Text>
+                                                    <Text style={styles.label}>Średni czas powtórzenia (s)</Text>
                                                     <TextInput
                                                         style={styles.input}
-                                                        placeholder="np. 30"
-                                                        value={targetTime}
-                                                        onChangeText={setTargetTime}
+                                                        placeholder="np. 31"
+                                                        value={averageTime}
+                                                        onChangeText={setAverageTime}
                                                         keyboardType="decimal-pad"
                                                         placeholderTextColor="#9CA3AF"
                                                     />
-
-                                                    <View style={{ flexDirection: "row", gap: 8, marginTop: 20 }}>
-                                                        <Pressable
-                                                            style={[styles.modeButton, timeMode === "average" && styles.modeButtonActive]}
-                                                            onPress={() => setTimeMode("average")}>
-                                                            <Text style={timeMode === "average" && { color: "#FFFFFF" }}>Średni</Text>
-                                                        </Pressable>
-                                                        <Pressable
-                                                            style={[styles.modeButton, timeMode === "each" && styles.modeButtonActive]}
-                                                            onPress={() => setTimeMode("each")}>
-                                                            <Text style={timeMode === "each" && { color: "#FFFFFF" }}>Każde powtórzenie</Text>
+                                                </>
+                                            )}
+                                            {timeMode === "each" && (
+                                                <>
+                                                    <View style={{ flexDirection: "row", gap: 8, alignItems: "center", marginTop: 20 }}>
+                                                        <TextInput
+                                                            style={[styles.input, { flex: 1 }]}
+                                                            placeholder="czas powtórzenia, np. 32"
+                                                            value={timeInput}
+                                                            onChangeText={setTimeInput}
+                                                            keyboardType="decimal-pad"
+                                                            placeholderTextColor="#9CA3AF"
+                                                        />
+                                                        <Pressable style={[styles.primaryButton, { marginTop: 0, paddingVertical: 12, paddingHorizontal: 20, borderRadius: 12 }]} onPress={handleAddTime}>
+                                                            <Text style={styles.primaryButtonText}>Dodaj</Text>
                                                         </Pressable>
                                                     </View>
-
-                                                    {timeMode === "average" && (
+                                                    {times.length > 0 && (
                                                         <>
-                                                            <Text style={styles.label}>Średni czas powtórzenia (s)</Text>
-                                                            <TextInput
-                                                                style={styles.input}
-                                                                placeholder="np. 31"
-                                                                value={averageTime}
-                                                                onChangeText={setAverageTime}
-                                                                keyboardType="decimal-pad"
-                                                                placeholderTextColor="#9CA3AF"
-                                                            />
-                                                        </>
-                                                    )}
-                                                    {timeMode === "each" && (
-                                                        <>
-                                                            <View style={{ flexDirection: "row", gap: 8, alignItems: "center", marginTop: 20 }}>
-                                                                <TextInput
-                                                                    style={[styles.input, { flex: 1 }]}
-                                                                    placeholder="czas powtórzenia, np. 32"
-                                                                    value={timeInput}
-                                                                    onChangeText={setTimeInput}
-                                                                    keyboardType="decimal-pad"
-                                                                    placeholderTextColor="#9CA3AF"
-                                                                />
-                                                                <Pressable style={[styles.primaryButton, { marginTop: 0, paddingVertical: 12, paddingHorizontal: 20, borderRadius: 12 }]} onPress={handleAddTime}>
-                                                                    <Text style={styles.primaryButtonText}>Dodaj</Text>
-                                                                </Pressable>
+                                                            <View style={styles.timesList}>
+                                                                {times.map((t, index) => (
+                                                                    <Pressable key={index} style={styles.timeChip} onPress={() => handleRemoveTime(index)}>
+                                                                        <Text>{t}s ✕</Text>
+                                                                    </Pressable>
+                                                                ))}
                                                             </View>
-                                                            {times.length > 0 && (
-                                                                <>
-                                                                    <View style={styles.timesList}>
-                                                                        {times.map((t, index) => (
-                                                                            <Pressable key={index} style={styles.timeChip} onPress={() => handleRemoveTime(index)}>
-                                                                                <Text>{t}s ✕</Text>
-                                                                            </Pressable>
-                                                                        ))}
-                                                                    </View>
-                                                                </>
-                                                            )}
                                                         </>
                                                     )}
                                                 </>
                                             )}
-                                            <Pressable style={[styles.primaryButton, { marginTop: 12 }]} onPress={handleAddSegment}>
-                                                <Text style={styles.primaryButtonText}>Zatwierdź</Text>
-                                            </Pressable>
-                                        </ScrollView>
-                                    </Modal>
-                                </View>
-                            </TouchableWithoutFeedback>
+                                        </>
+                                    )}
+                                    <Pressable style={[styles.primaryButton, { marginTop: 12 }]} onPress={handleAddSegment}>
+                                        <Text style={styles.primaryButtonText}>Zatwierdź</Text>
+                                    </Pressable>
+                                </ScrollView>
+                            )}
                         </Modal>
                     </>
                 )}
