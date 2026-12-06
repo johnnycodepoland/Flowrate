@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { View, Text, StyleSheet, Pressable, TextInput, Keyboard, TouchableWithoutFeedback, Modal, Alert, BackHandler } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
@@ -33,6 +33,7 @@ export default function AddTraining() {
     const [timeInput, setTimeInput] = useState("");
     const [hasTime, setHasTime] = useState(true);
     const [loading, setLoading] = useState(false);
+    const savingRef = useRef(false);
     const [manualDistance, setManualDistance] = useState("");
     const [fontLoaded] = useFonts({
         Montserrat_700Bold,
@@ -217,6 +218,9 @@ export default function AddTraining() {
     }
 
     const handleSave = () => {
+        if (savingRef.current === true) {
+            return;
+        }
         const reps = taskReps.trim() === "" ? 1 : Number(taskReps)
         const breakSeconds = taskBreak.trim() === "" ? 0 : Number(taskBreak)
 
@@ -325,6 +329,8 @@ export default function AddTraining() {
 
         setLoading(true)
 
+        savingRef.current = true;
+
         apiFetch("/trainings", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -338,7 +344,10 @@ export default function AddTraining() {
                 router.back()
             })
             .catch(() => showError("Brak połączenia z serwerem"))
-            .finally(() => setLoading(false));
+            .finally(() => {
+                setLoading(false)
+                savingRef.current = false
+            });
     };
 
     if (!fontLoaded) {

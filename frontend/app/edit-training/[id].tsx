@@ -37,6 +37,7 @@ export default function AddTraining() {
     const [loading, setLoading] = useState(false);
     const [manualDistance, setManualDistance] = useState("");
     const initialSnapshot = useRef<string | null>(null);
+    const savingRef = useRef(false)
     const [fontLoaded] = useFonts({
         Montserrat_700Bold,
         Montserrat_400Regular,
@@ -221,6 +222,10 @@ export default function AddTraining() {
     };
 
     const handleSave = () => {
+        if (savingRef.current === true) {
+            return;
+        }
+
         if (loading) return;
 
         let allTasks = tasks;
@@ -289,6 +294,8 @@ export default function AddTraining() {
 
         setLoading(true)
 
+        savingRef.current = true
+
         apiFetch(`/trainings/${id}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -302,8 +309,10 @@ export default function AddTraining() {
                 router.back()
             })
             .catch(() => showError("Brak połączenia z serwerem"))
-            .finally(() => setLoading(false));
-    };
+            .finally(() => {
+                setLoading(false)
+                savingRef.current = false
+            });
 
     const handleRemoveTask = (indexToRemove) => {
         setTasks(tasks.filter((_, index) => index !== indexToRemove));
