@@ -40,24 +40,24 @@ export const parseTime = (text) => {
 
 export const formatTime = (seconds) => {
     if (seconds < 60) {
-        return String(seconds)
+        return String(seconds).replace(".",",")
     }
 
     const minutes = Math.floor(seconds / 60)
 
     const rest = seconds - minutes * 60
 
-    const restRound = Math.round(rest * 10) / 10
+    const restRound = Math.round(rest * 100) / 100
 
     if (restRound < 10) {
         const finalTime = `${minutes}:0${restRound}`
 
-        return finalTime
+        return finalTime.replace(".",",")
     }
 
     const finalTime = `${minutes}:${restRound}`
 
-    return finalTime
+    return finalTime.replace(".",",")
 };
 
 export const RPE_LABELS = {
