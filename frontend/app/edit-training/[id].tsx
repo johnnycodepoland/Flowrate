@@ -313,6 +313,7 @@ export default function AddTraining() {
                 setLoading(false)
                 savingRef.current = false
             });
+    };
 
     const handleRemoveTask = (indexToRemove) => {
         setTasks(tasks.filter((_, index) => index !== indexToRemove));
