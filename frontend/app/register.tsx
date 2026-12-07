@@ -1,13 +1,13 @@
-import {View, Text, StyleSheet, Pressable, TextInput, ScrollView, Image} from "react-native";
-import {useFonts, Montserrat_700Bold, Montserrat_400Regular } from "@expo-google-fonts/montserrat";
-import {Inter_700Bold, Inter_400Regular } from "@expo-google-fonts/inter";
-import {router} from "expo-router";
-import {useState} from "react"
-import {API_URL} from "../config";
-import {showError} from "../utils";
-import {saveToken} from "../auth"
-import {MaterialCommunityIcons} from "@expo/vector-icons";
-import {fetchWithTimeout} from "@/api";
+import { View, Text, StyleSheet, Pressable, TextInput, ScrollView, Image, Linking } from "react-native";
+import { useFonts, Montserrat_700Bold, Montserrat_400Regular } from "@expo-google-fonts/montserrat";
+import { Inter_700Bold, Inter_400Regular } from "@expo-google-fonts/inter";
+import { router } from "expo-router";
+import { useState } from "react"
+import { API_URL, PRIVACY_POLICY_URL } from "../config";
+import { showError } from "../utils";
+import { saveToken } from "../auth"
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { fetchWithTimeout } from "@/api";
 
 export default function Register() {
     const [email, setEmail] = useState("")
@@ -26,7 +26,7 @@ export default function Register() {
             return;
         }
         setLoading(true)
-        
+
         try {
             if (email === "" || password === "") {
                 showError("Wpisz e-mail i hasło")
@@ -45,8 +45,8 @@ export default function Register() {
 
             const res = await fetchWithTimeout(`${API_URL}/auth/register`, {
                 method: "POST",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({email, password}),
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password }),
             })
 
             if (res.status === 409) {
@@ -61,8 +61,8 @@ export default function Register() {
 
             const res2 = await fetchWithTimeout(`${API_URL}/auth/login`, {
                 method: "POST",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({email, password}),
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password }),
             })
 
             if (!res2.ok) {
@@ -90,11 +90,11 @@ export default function Register() {
 
     return (
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-             <Image
-                 source={require("../assets/images/logo.png")}
-                 style={styles.logo}
-                 resizeMode="contain"
-             />  
+            <Image
+                source={require("../assets/images/logo.png")}
+                style={styles.logo}
+                resizeMode="contain"
+            />
             <Text style={styles.loginText}>Załóż konto</Text>
             <Text style={styles.label}>E-mail</Text>
             <TextInput
@@ -111,7 +111,7 @@ export default function Register() {
             <Text style={styles.label}>Hasło</Text>
             <View style={styles.passwordContainer}>
                 <TextInput
-                    style={[styles.input, {flex: 1}]}
+                    style={[styles.input, { flex: 1 }]}
                     placeholder="Minimum 8 znaków"
                     value={password}
                     onChangeText={setPassword}
@@ -133,6 +133,10 @@ export default function Register() {
                     Masz już konto? <Text style={styles.switchLink}>Zaloguj się</Text>
                 </Text>
             </Pressable>
+            <Text style={styles.policyText}>
+                Rejestrując się, akceptujesz{" "}
+                <Text style={styles.link} onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}>politykę prywatności</Text>
+            </Text>
         </ScrollView>
     )
 }
@@ -141,20 +145,24 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         paddingHorizontal: 20,
-        backgroundColor: "#FFFFFF"},
+        backgroundColor: "#FFFFFF"
+    },
     logo: {
         width: 200,
         height: 38,
         marginBottom: 24,
-        alignSelf: "center"},
+        alignSelf: "center"
+    },
     content: {
         flexGrow: 1,
         justifyContent: "center",
-        gap: 12},
+        gap: 12
+    },
     loginText: {
         fontFamily: "Montserrat_700Bold",
         fontSize: 28,
-        color: "#1A1A1A"},
+        color: "#1A1A1A"
+    },
     input: {
         backgroundColor: "#F5F5F7",
         borderRadius: 12,
@@ -162,32 +170,49 @@ const styles = StyleSheet.create({
         paddingHorizontal: 14,
         fontSize: 16,
         fontFamily: "Montserrat_400Regular",
-        color: "#1A1A1A"},
+        color: "#1A1A1A"
+    },
     label: {
         color: "#1A1A1A",
         fontSize: 18,
-        fontFamily: "Montserrat_700Bold"},
+        fontFamily: "Montserrat_700Bold"
+    },
     nextButton: {
         backgroundColor: "#6366F1",
         borderRadius: 16,
         paddingVertical: 14,
-        alignItems: "center"},
+        alignItems: "center"
+    },
     nextButtonText: {
         color: "#FFFFFF",
         fontSize: 18,
-        fontFamily: "Montserrat_700Bold"},
+        fontFamily: "Montserrat_700Bold"
+    },
     switchText: {
         textAlign: "center",
         color: "#6B7280",
         fontSize: 14,
-        fontFamily: "Montserrat_400Regular"},
+        fontFamily: "Montserrat_400Regular"
+    },
     switchLink: {
         color: "#6366F1",
-        fontFamily: "Montserrat_700Bold"},
+        fontFamily: "Montserrat_700Bold"
+    },
     passwordContainer: {
         flexDirection: "row",
         alignItems: "center",
         backgroundColor: "#F5F5F7",
         borderRadius: 12,
-        paddingRight: 14}
+        paddingRight: 14
+    },
+    policyText: {
+        textAlign: "center",
+        fontSize: 12,
+        color: "#888",
+        fontFamily: "Montserrat_400Regular"
+    },
+    link: {
+        color: "#6366F1",
+        textDecorationLine: "underline"
+    }
 })

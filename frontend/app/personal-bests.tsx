@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Pressable, TextInput } from "react-native";
+import { View, Text, StyleSheet, Pressable, TextInput, Linking } from "react-native";
 import { useFonts, Montserrat_700Bold, Montserrat_400Regular } from "@expo-google-fonts/montserrat";
 import { Inter_700Bold, Inter_400Regular } from "@expo-google-fonts/inter";
 import { Ionicons } from "@expo/vector-icons";
@@ -7,6 +7,7 @@ import { useState, useEffect } from "react"
 import { parseTime, formatTime, showError } from "../utils";
 import { apiFetch } from "../api";
 import { deleteToken } from "../auth";
+import { PRIVACY_POLICY_URL } from "../config";
 
 export default function PersonalBests() {
     const [times, setTimes] = useState({ 50: "", 100: "", 200: "", 400: "" });
@@ -130,6 +131,9 @@ export default function PersonalBests() {
             <Pressable style={[styles.logoutButton, { marginTop: 12 }]} onPress={handleLogout}>
                 <Text style={styles.logoutButtonText}>Wyloguj się</Text>
             </Pressable>
+            <Text style={styles.policyText}>
+                <Text style={styles.link} onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}>Polityka prywatności</Text>
+            </Text>
         </View>
     )
 }
@@ -192,5 +196,16 @@ const styles = StyleSheet.create({
         fontFamily: "Montserrat_700Bold",
         fontSize: 18,
         color: "#EF4444"
+    },
+    policyText: {
+        textAlign: "center",
+        fontSize: 12,
+        color: "#888",
+        fontFamily: "Montserrat_400Regular",
+        marginTop: 16
+    },
+    link: {
+        color: "#6B7280",
+        textDecorationLine: "underline"
     }
 })
