@@ -10,7 +10,7 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import { parseDecimal, hasAnyTime, showError, RPE_LABELS, createLocalId } from "../../utils";
 import { apiFetch } from "../../api";
 
-export default function AddTraining() {
+export default function EditTraining() {
     const { id, step: initalStep } = useLocalSearchParams();
     const router = useRouter();
     const [step, setStep] = useState(initalStep === "2" ? 2 : 1);
