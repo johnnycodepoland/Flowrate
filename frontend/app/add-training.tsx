@@ -407,6 +407,7 @@ export default function AddTraining() {
                                 value={date}
                                 mode="date"
                                 display="default"
+                                maximumDate={new Date()}
                                 onValueChange={(event, selectedDate) => {
                                     setShowDatePicker(false);
                                     if (selectedDate) {

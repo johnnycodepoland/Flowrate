@@ -403,6 +403,7 @@ export default function EditTraining() {
                                 value={date}
                                 mode="date"
                                 display="default"
+                                maximumDate={new Date()}
                                 onValueChange={(event, selectedDate) => {
                                     setShowDatePicker(false);
                                     if (selectedDate) {
