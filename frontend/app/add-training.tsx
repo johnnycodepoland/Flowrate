@@ -7,7 +7,7 @@ import { useFonts, Montserrat_700Bold, Montserrat_400Regular } from "@expo-googl
 import { Inter_700Bold, Inter_400Regular } from "@expo-google-fonts/inter";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { Swipeable, ScrollView } from "react-native-gesture-handler";
-import { parseDecimal, showError, hasAnyTime, RPE_LABELS, createLocalId } from "../utils";
+import { parseDecimal, showError, hasAnyTime, RPE_LABELS, createLocalId, formatLocalDate } from "../utils";
 import { apiFetch } from "../api";
 
 export default function AddTraining() {
@@ -320,7 +320,7 @@ export default function AddTraining() {
         }
 
         const newTraining = {
-            date: date.toISOString().split("T")[0],
+            date: formatLocalDate(date),
             time: finalTime,
             distance: finalDistance,
             RPE: rpe,

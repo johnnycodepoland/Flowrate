@@ -77,3 +77,17 @@ export const createLocalId = () => {
     localIdCounter += 1
     return localIdCounter
 }
+
+export const formatLocalDate = (date) => {
+    const year = date.getFullYear()
+
+    const month = date.getMonth() + 1
+
+    const day = date.getDate()
+
+    const monthWithzero = String(month).padStart(2, "0")
+
+    const dayWithZero = String(day).padStart(2, "0")
+
+    return `${year}-${monthWithzero}-${dayWithZero}`
+}
