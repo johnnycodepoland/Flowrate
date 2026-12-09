@@ -1,4 +1,4 @@
-import { ScrollView, Text, View, StyleSheet, Image, Pressable } from "react-native";
+import { ScrollView, Text, View, StyleSheet, Image, Pressable, Linking } from "react-native";
 import { useState, useEffect, useCallback } from "react";
 import { useFonts, Montserrat_700Bold, Montserrat_400Regular } from "@expo-google-fonts/montserrat";
 import { Inter_700Bold, Inter_400Regular } from "@expo-google-fonts/inter";
@@ -8,6 +8,7 @@ import * as Location from "expo-location";
 import { API_URL } from "../config";
 import { apiFetch, fetchWithTimeout } from "../api";
 import { showError } from "@/utils";
+import TrainingRow from "../components/TrainingRow"
 
 export default function Index() {
     const today = new Date().toLocaleDateString("pl-PL", { day: "numeric", month: "long" });
@@ -75,8 +76,12 @@ export default function Index() {
 
                 if (location == null) return;
 
+                const lat = Math.round(location.coords.latitude * 100) / 100
+
+                const lon = Math.round(location.coords.longitude * 100) / 100
+
                 const res = await fetchWithTimeout(
-                    `${API_URL}/weather?lat=${location.coords.latitude}&lon=${location.coords.longitude}`
+                    `${API_URL}/weather?lat=${lat}&lon=${lon}`
                 );
                 if (!res.ok) {
                     throw new Error("weather failed");
@@ -96,7 +101,7 @@ export default function Index() {
     }
 
     return (
-        <ScrollView style={styles.container}>
+        <ScrollView style={styles.container} contentContainerStyle={{ flexGrow: 1 }}>
             <Image
                 source={require("../assets/images/high-resolution-color-logo(1).png")}
                 style={styles.logo}
@@ -122,7 +127,7 @@ export default function Index() {
                     }
                 </View>
             </View>
-            {missingPersonalBests && (
+            {missingPersonalBests && trainings.length > 0 && (
                 <Pressable style={styles.missingCard} onPress={() => router.push("/personal-bests")}>
                     <Text style={styles.missingCardText}>Uzupełnij rekordy na 200 i 400m, żeby zacząć liczyć obciążenie</Text>
                     <Ionicons name={"chevron-forward"} size={20} color="#6366F1" />
@@ -135,15 +140,15 @@ export default function Index() {
                 </Pressable>
             </View>
             <View style={styles.activityCard}>
-                {trainings.length === 0 ? (<Text style={styles.emptyText}>Brak treningów. Dodaj pierwszy przyciskiem +</Text>) : trainings.slice(0, 6).map((training, index) => (
-                    <Pressable key={training.id} style={styles.activityRow} onPress={() => router.push(`/training/${training.id}`)}>
-                        <View style={styles.iconBadge}>
-                            <MaterialCommunityIcons name="swim" size={28} color="#FFFFFF" />
-                            <Text style={styles.iconBadgeText}>{training.RPE}</Text>
-                        </View>
-                        <Text style={styles.activityTitle}>Pływanie</Text>
-                        <Text style={styles.activityTime}>{training.time} min</Text>
-                    </Pressable>
+                {trainings.length === 0 ? (
+                    <>
+                        <Text style={styles.emptyText}>Zacznij od pierwszego treningu: wystarczy czas, dystans i RPE</Text>
+                        <Pressable style={[styles.primaryButton, { marginTop: 16}]} onPress={() => router.push("/add-training")}>
+                            <Text style={styles.primaryButtonText}>Dodaj pierwszy trening</Text>
+                        </Pressable>
+                    </>
+                    )  : trainings.slice(0, 6).map((training, index) => (
+                        <TrainingRow key={training.id} training={training} />
                 ))}
             </View>
             {trainings.length > 0 &&
@@ -151,6 +156,11 @@ export default function Index() {
                     <Text style={styles.seeAllText}> Zobacz wszystkie →</Text>
                 </Pressable>
             }
+            {weather !== null && (
+                <Pressable style={{ marginTop: "auto", marginBottom: 16 }} onPress={() => Linking.openURL("https://open-meteo.com")}>
+                    <Text style={styles.openMeteoInfo}>Dane pogodowe: Open-Meteo.com</Text>
+                </Pressable>
+            )}
         </ScrollView>
     )
 }
@@ -246,8 +256,8 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         paddingVertical: 8,
         paddingHorizontal: 10,
-        borderWidth: 1,
-        borderColor: "#1A1A1A",
+        borderWidth: 0,
+        backgroundColor: "#FFFFFF",
         borderRadius: 14,
         alignItems: "center"
     },
@@ -329,5 +339,30 @@ const styles = StyleSheet.create({
         textAlign: "center",
         fontSize: 14,
         fontFamily: "Montserrat_400Regular"
+    },
+    primaryButton: {
+        backgroundColor: "#6366F1",
+        borderRadius: 16,
+        paddingVertical: 14,
+        alignItems: "center",
+        marginTop: 40
+    },
+    primaryButtonText: {
+        color: "#FFFFFF",
+        fontSize: 18,
+        fontFamily: "Inter_400Regular"
+    },
+    rpeDescription: {
+        fontSize: 13,
+        letterSpacing: 1,
+        opacity: 0.8,
+        color: "#FFFFFF",
+        fontFamily: "Inter_700Bold"
+    },
+    openMeteoInfo: {
+        fontFamily: "Inter_400Regular",
+        fontSize: 10,
+        color: "#9CA3AF",
+        textAlign: "center"
     }
 })

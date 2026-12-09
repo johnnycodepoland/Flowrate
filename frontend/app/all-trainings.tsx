@@ -6,6 +6,7 @@ import {Ionicons, MaterialCommunityIcons} from "@expo/vector-icons";
 import {useRouter, useFocusEffect} from "expo-router";
 import {apiFetch} from "../api";
 import { showError } from "@/utils";
+import TrainingRow from "../components/TrainingRow"
 
 export default function AllTrainings() {
     const [fontLoaded] = useFonts({
@@ -39,15 +40,8 @@ export default function AllTrainings() {
                 <Text style={styles.pageTitle}>Wszystkie treningi</Text>
             </View>
             <View style={styles.activityCard}>
-                {trainings.map((training, index) => (
-                    <Pressable key={index} style={styles.activityRow} onPress={() => router.push(`/training/${training.id}`)}>
-                        <View style={styles.iconBadge}>
-                            <MaterialCommunityIcons name="swim" size={28} color="#FFFFFF"/>
-                            <Text style={styles.iconBadgeText}>{training.RPE}</Text>
-                        </View>
-                        <Text style={styles.activityTitle}>Pływanie</Text>
-                        <Text style={styles.activityTime}>{training.time} min</Text>
-                    </Pressable>
+                {trainings.map(training => (
+                        <TrainingRow key={training.id} training={training} />
                 ))}
             </View>
         </ScrollView>
