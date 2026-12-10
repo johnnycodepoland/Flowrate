@@ -1,5 +1,5 @@
-from datetime import date
-from pydantic import BaseModel, Field, confloat, root_validator, conlist
+from datetime import date, timedelta
+from pydantic import BaseModel, Field, confloat, root_validator, conlist, validator
 from typing import Optional
 
 class TaskSegmentsCreate(BaseModel):
@@ -42,6 +42,12 @@ class TrainingCreate(BaseModel):
     distance: int = Field(ge=0, le=30000)
     RPE: int = Field(ge=1, le=10)
     tasks: list[TrainingTaskCreate] = Field(max_items=100)
+
+    @validator("date")
+    def validate_date(cls, value):
+        if value > date.today() + timedelta(days=1):
+            raise ValueError("Date is from the future")
+        return value
 
 # Dodajemy klasę dziedziczącą, aby uniknąć potrzeby wysyłania id przez backend
 class Training(TrainingCreate):
