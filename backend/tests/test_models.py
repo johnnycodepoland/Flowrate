@@ -1,6 +1,7 @@
 import pytest
 from pydantic import ValidationError
-from backend.models.training import TaskSegmentsCreate
+from backend.models.training import TaskSegmentsCreate, TrainingCreate
+from datetime import date, timedelta
 
 BASE = {"position": 1, "description": "100", "distance": 100}
 
@@ -34,3 +35,10 @@ def test_task_segment_create_with_description_over_limit():
 def test_task_segment_create_with_times_over_limit():
     with pytest.raises(ValidationError):
         TaskSegmentsCreate(position=1, description="100", distance=100, times=[60] * 201)
+
+def test_training_create_with_tomorrow_date():
+    assert TrainingCreate(date=date.today() + timedelta(days=1), time=90, distance=2000, RPE=8, tasks=[])
+
+def test_training_create_with_future_date():
+    with pytest.raises(ValidationError):
+        TrainingCreate(date=date.today() + timedelta(days=2), time=90, distance=2000, RPE=8, tasks=[])
