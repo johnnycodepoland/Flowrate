@@ -7,7 +7,7 @@ import { useState, useEffect } from "react"
 import { parseTime, formatTime, showError } from "../utils";
 import { apiFetch } from "../api";
 import { deleteToken } from "../auth";
-import { PRIVACY_POLICY_URL } from "../config";
+import { PRIVACY_POLICY_URL, FEEDBACK_URL, ACCOUNT_DELETION_URL } from "../config";
 
 export default function PersonalBests() {
     const [times, setTimes] = useState({ 50: "", 100: "", 200: "", 400: "" });
@@ -128,12 +128,20 @@ export default function PersonalBests() {
             <Pressable style={[styles.nextButton, { marginTop: 12 }]} onPress={handleSave}>
                 <Text style={styles.nextButtonText}>Zatwierdź</Text>
             </Pressable>
-            <Pressable style={[styles.logoutButton, { marginTop: 12 }]} onPress={handleLogout}>
-                <Text style={styles.logoutButtonText}>Wyloguj się</Text>
-            </Pressable>
-            <Text style={styles.policyText}>
-                <Text style={styles.link} onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}>Polityka prywatności</Text>
-            </Text>
+            <View style={styles.footer}>
+                <Pressable hitSlop={10} onPress={() => Linking.openURL(FEEDBACK_URL)}>
+                    <Text style={styles.footerLink}>Zgłoś uwagę</Text>
+                </Pressable>
+                <Pressable hitSlop={10} onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}>
+                    <Text style={styles.footerLink}>Polityka prywatności</Text>
+                </Pressable>
+                <Pressable hitSlop={10} onPress={handleLogout}>
+                    <Text style={styles.footerLink}>Wyloguj się</Text>
+                </Pressable>
+                <Pressable hitSlop={10} onPress={() => Linking.openURL(ACCOUNT_DELETION_URL)}>
+                    <Text style={styles.footerLinkDanger}>Usuń konto</Text>
+                </Pressable>  
+            </View>
         </View>
     )
 }
@@ -187,22 +195,20 @@ const styles = StyleSheet.create({
         fontSize: 18,
         fontFamily: "Montserrat_700Bold"
     },
-    logoutButton: {
-        color: "#EF4444",
-        alignItems: "center",
-        paddingVertical: 14
+    footer: {
+        marginTop: 32,
+        gap: 16,
+        alignItems: "center"
     },
-    logoutButtonText: {
-        fontFamily: "Montserrat_700Bold",
-        fontSize: 18,
-        color: "#EF4444"
+    footerLink: {
+        fontFamily: "Inter_400Regular",
+        fontSize: 15,
+        color: "#6B7280"
     },
-    policyText: {
-        textAlign: "center",
-        fontSize: 12,
-        color: "#888",
-        fontFamily: "Montserrat_400Regular",
-        marginTop: 16
+    footerLinkDanger: {
+        fontFamily: "Inter_400Regular",
+        fontSize: 15,
+        color: "#FF3B30"
     },
     link: {
         color: "#6B7280",
