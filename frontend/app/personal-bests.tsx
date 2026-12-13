@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Pressable, TextInput, Linking } from "react-native";
+import { View, Text, StyleSheet, Pressable, TextInput, Linking, Alert } from "react-native";
 import { useFonts, Montserrat_700Bold, Montserrat_400Regular } from "@expo-google-fonts/montserrat";
 import { Inter_700Bold, Inter_400Regular } from "@expo-google-fonts/inter";
 import { Ionicons } from "@expo/vector-icons";
@@ -17,6 +17,17 @@ export default function PersonalBests() {
         Inter_700Bold,
         Inter_400Regular,
     });
+
+    const confirmLogout = () => {
+        Alert.alert(
+            "Wylogowywanie",
+            "Czy na pewno chcesz się wylogować?",
+            [
+                { text: "Anuluj", style: "cancel" },
+                { text: "Wyloguj", onPress: handleLogout, style: "destructive" }
+            ]
+        );
+    };
 
     const handleSave = async () => {
         try {
@@ -135,7 +146,7 @@ export default function PersonalBests() {
                 <Pressable hitSlop={10} onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}>
                     <Text style={styles.footerLink}>Polityka prywatności</Text>
                 </Pressable>
-                <Pressable hitSlop={10} onPress={handleLogout}>
+                <Pressable hitSlop={10} onPress={confirmLogout}>
                     <Text style={styles.footerLink}>Wyloguj się</Text>
                 </Pressable>
                 <Pressable hitSlop={10} onPress={() => Linking.openURL(ACCOUNT_DELETION_URL)}>
