@@ -71,7 +71,7 @@ export default function Index() {
 
                 let location = await Location.getLastKnownPositionAsync();
                 if (location == null) {
-                    location = await Location.getCurrentPositionAsync();
+                    location = await Location.getCurrentPositionAsync({ accuracy: Location.LocationAccuracy.Low} );
                 }
 
                 if (location == null) return;
@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
     primaryButtonText: {
         color: "#FFFFFF",
         fontSize: 18,
-        fontFamily: "Inter_400Regular"
+        fontFamily: "Montserrat_700Bold"
     },
     rpeDescription: {
         fontSize: 13,
