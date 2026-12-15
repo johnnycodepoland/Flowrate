@@ -46,7 +46,8 @@ def get_training_loads(trainings_with_tasks, personal_bests):
         training_obj = Training(**training_dict)
         external_load = training_load(training_obj, personal_bests)
         internal_load = session_rpe(training_obj)
-        loads.append((training_obj.date, external_load, internal_load))
+        training_time = training_obj.time
+        loads.append((training_obj.date, external_load, internal_load, training_time))
 
     return loads
 
@@ -151,7 +152,7 @@ def segment_intensity(segment, critical_speed):
     if critical_speed is None or segment_speed is None:
         return None
 
-    intensity  = segment_speed / critical_speed
+    intensity = segment_speed / critical_speed
 
     return intensity
 
@@ -261,6 +262,29 @@ def calculate_decay_weight(days_ago):
 
     return decay_weight
 
+def external_coverage(loads, today):
+    total_time = 0
+
+    for load in loads:
+        days_ago = (today - load[0]).days
+        if load[0] <= today and days_ago < PEAK_WINDOW_DAYS:
+            total_time += load[3]
+
+    if total_time == 0:
+        return 0
+    
+    total_time_trainings_with_external_load = 0
+
+    for load in loads:
+        days_ago = (today - load[0]).days
+        if load[0] <= today and days_ago < PEAK_WINDOW_DAYS and load[1] > 0:
+            total_time_trainings_with_external_load += load[3]
+            
+    # Obliczamy pokrycie treningów z ostatnich 42 dni
+    c = total_time_trainings_with_external_load / total_time
+
+    return c
+
 def calculate_percentage_fatigue(trainings_with_tasks, personal_bests):
     loads = get_training_loads(trainings_with_tasks, personal_bests)
 
@@ -278,15 +302,16 @@ def calculate_percentage_fatigue(trainings_with_tasks, personal_bests):
 
     int_denominator = load_denominator(internal, today, INTERNAL_LOAD_MAXIMUM)
 
-    # Korzystamy z wbudowanej w pythona funkcji min, która wybierze nam mniejszą z dwóch liczb, aby uniknąć 100 procentowego obciążenia
+    # Korzystamy z wbudowanej w pythona funkcji min, która wybierze nam mniejszą z dwóch liczb, aby uniknąć ponad 100 procentowego obciążenia
     external_percentage_fatigue = min(100, (fatigue_sum / ext_denominator) * 100)
 
     internal_percentage_fatigue = min(100, (rpe_sum / int_denominator) * 100)
 
-    if fatigue_sum == 0:
-        return internal_percentage_fatigue, external_percentage_fatigue, internal_percentage_fatigue
+    c = external_coverage(loads, today)
 
     average_percentage_fatigue = (external_percentage_fatigue + internal_percentage_fatigue) / 2
 
-    return average_percentage_fatigue, external_percentage_fatigue, internal_percentage_fatigue
+    ring = c * average_percentage_fatigue + (1 - c) * internal_percentage_fatigue
+
+    return ring, external_percentage_fatigue, internal_percentage_fatigue
 
