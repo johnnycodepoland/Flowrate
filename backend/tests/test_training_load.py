@@ -1,7 +1,7 @@
 import pytest
-from backend.services.training_load import get_pb_speed, get_critical_speed, segment_intensity, get_segment_speed, segment_reserve_usage, task_density, task_load, training_load, load_denominator, decayed_sum, robust_peak, segment_rest, calculate_percentage_fatigue
+from backend.services.training_load import get_pb_speed, get_critical_speed, segment_intensity, get_segment_speed, segment_reserve_usage, task_density, task_load, training_load, load_denominator, decayed_sum, robust_peak, segment_rest, calculate_percentage_fatigue, external_coverage, get_training_loads
 from backend.models.training import TaskSegmentsCreate, TrainingTaskCreate, TrainingCreate
-from datetime import date
+from datetime import date, timedelta
 import math
 
 PERSONAL_BESTS = {50: 26.1, 100: 58.5, 200: 128.0, 400: 280.0}
@@ -275,3 +275,75 @@ def test_percentage_fatigue_without_external_load():
     assert external_load == 0
     assert ring == internal_load
     assert internal_load > 0
+
+def test_external_coverage_without_external_load():
+    today = date.today()
+
+    loads = [(today, 0, 360, 60), (today, 0, 420, 60)]
+
+    assert external_coverage(loads, today) == 0
+
+def test_external_coverage_only_trainings_with_external_load():
+    today = date.today()
+
+    loads = [(today, 500, 360, 60), (today, 700, 420, 60)]
+
+    assert external_coverage(loads, today) == 1
+
+def test_external_coverage_with_mixed_trainings():
+    today = date.today()
+
+    loads = [(today, 500, 360, 60), (today, 0, 420, 60), (today, 0, 420, 60), (today, 0, 420, 60)]
+
+    assert external_coverage(loads, today) == pytest.approx(0.25)
+
+def test_external_coverage_with_training_older_than_42_days():
+    today = date.today()
+
+    loads = [(today - timedelta(days=60), 500, 360, 60), (today, 0, 420, 60), (today, 0, 420, 60), (today, 0, 420, 60)]
+
+    assert external_coverage(loads, today) == 0
+
+def test_external_coverage_without_trainings():
+    today = date.today()
+
+    loads = []
+
+    assert external_coverage(loads, today) == 0
+
+def test_external_coverage_with_training_with_external_load_from_future():
+    today = date.today()
+
+    loads = [(today, 0, 420, 60), (today, 0, 420, 60), (today + timedelta(days=1), 1000, 420, 60)]
+
+    assert external_coverage(loads, today) == 0
+
+def test_external_coverage_with_trainings_41_days_ago():
+    today = date.today()
+
+    loads = [(today - timedelta(days=41), 500, 420, 60), (today - timedelta(days=41), 0, 420, 60)]
+
+    assert external_coverage(loads, today) == 0.5
+
+def test_external_coverage_with_trainings_42_days_ago():
+    today = date.today()
+
+    loads = [(today - timedelta(days=42), 500, 420, 60), (today - timedelta(days=42), 0, 420, 60)]
+
+    assert external_coverage(loads, today) == 0
+
+def test_percentage_fatigue_old_series_training_does_not_lower_ring():
+    today = date.today()
+
+    trainings_with_tasks = [{"id": 1, "date": date.today() - timedelta(days=60), "time": 60, "distance": 2000, "RPE": 6, "tasks": [{"id": 1, "description": "8x100", "task_reps": 8, "task_break": 20, 
+    "segments": [{"id": 1, "task_id": 1, "position": 1, "description": "100",
+    "distance": 100, "target_time": None, "average_time": 80,
+    "times": None, "rest_after": None, "send_off": None}]}]}, {"id": 2, "date": today - timedelta(days=3), "time": 60, "distance": 2000, "RPE": 6, "tasks":[]}]
+
+    personal_bests = {50: 26.5, 100: 58.5, 200: 128, 400: 280}
+
+    ring, external_percentage, internal_percentage = calculate_percentage_fatigue(trainings_with_tasks, personal_bests)
+
+    assert internal_percentage > 0
+
+    assert ring == internal_percentage
