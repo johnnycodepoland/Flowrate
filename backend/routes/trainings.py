@@ -1,15 +1,17 @@
 import json
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Request
 from backend.repositories.training_repository import training_repository
 from backend.repositories.personal_best_repository import personal_best_repository
 from backend.models.training import TrainingCreate
 from backend.services.training_load import calculate_percentage_fatigue
 from backend.services.auth import get_current_user
+from backend.rate_limit import limiter
 
 router = APIRouter()
 
 @router.post("/trainings")
-def create_training(training: TrainingCreate, user_id: int = Depends(get_current_user)):
+@limiter.limit("30/minute")
+def create_training(request: Request, training: TrainingCreate, user_id: int = Depends(get_current_user)):
     try:
         new_id = training_repository.create_training(training, user_id)
     except ValueError as e:
@@ -68,7 +70,8 @@ def delete_training(training_id: int, user_id: int = Depends(get_current_user)):
     return {"deleted": dict(training)}
 
 @router.put("/trainings/{training_id}")
-def update_training(training_id: int, training: TrainingCreate, user_id: int = Depends(get_current_user)):
+@limiter.limit("30/minute")
+def update_training(request: Request, training_id: int, training: TrainingCreate, user_id: int = Depends(get_current_user)):
     # Zapisujemy training pod inną nazwą zmiennej, aby nie nadpisywać już istniejącej zmiennej training
     existing_training, tasks, segments  = training_repository.get_training_by_id(training_id, user_id)
 

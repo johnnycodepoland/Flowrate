@@ -1,12 +1,14 @@
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Request
 from backend.repositories.user_repository import user_repository
 from backend.models.user import UserCreate, UserLogin
 from backend.services.auth import hash_password, verify_password, create_access_token, get_current_user
+from backend.rate_limit import limiter
 
 router = APIRouter()
 
 @router.post("/auth/register")
-def register(user_create: UserCreate):
+@limiter.limit("20/hour")
+def register(request: Request, user_create: UserCreate):
     email = user_create.email.lower().strip()
 
     user_in_database = user_repository.get_user_by_email(email)
@@ -21,7 +23,8 @@ def register(user_create: UserCreate):
     return {"id": user_id, "email": email}
 
 @router.post("/auth/login")
-def login(user_login: UserLogin):
+@limiter.limit("10/minute")
+def login(request: Request, user_login: UserLogin):
     email = user_login.email.lower().strip()
 
     user_in_database = user_repository.get_user_by_email(email)
