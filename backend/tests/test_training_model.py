@@ -42,3 +42,20 @@ def test_training_create_with_tomorrow_date():
 def test_training_create_with_future_date():
     with pytest.raises(ValidationError):
         TrainingCreate(date=date.today() + timedelta(days=2), time=90, distance=2000, RPE=8, tasks=[])
+
+def test_task_segment_create_with_normal_send_off_and_average_time():
+    assert TaskSegmentsCreate(**BASE, average_time=25, send_off=30)
+
+def test_task_segment_create_with_send_off_smaller_than_average_time():
+    with pytest.raises(ValidationError):
+        TaskSegmentsCreate(**BASE, average_time=30, send_off=25)
+
+def test_task_segment_create_with_same_send_off_and_average_time():
+    assert TaskSegmentsCreate(**BASE, average_time=30, send_off=30)
+
+def test_task_segment_create_with_wrong_average_time():
+    with pytest.raises(ValidationError):
+        TaskSegmentsCreate(**BASE, average_time=-6, send_off=30)
+        
+def test_task_segment_create_without_send_off_in_segment():
+    assert TaskSegmentsCreate(**BASE, average_time=30)  
