@@ -16,9 +16,20 @@ class TaskSegmentsCreate(BaseModel):
     def check_rest_after_and_send_off(cls, values):
         rest_after = values.get("rest_after")
         send_off = values.get("send_off")
+        average_time = values.get("average_time")
 
         if rest_after is not None and send_off is not None:
             raise ValueError("Provide either rest_after or send_off, not both")
+
+        if send_off is None:
+            return values
+
+        if average_time is None:
+            return values
+
+        if average_time > send_off:
+            raise ValueError("Send_off must be at least average_time")
+
         return values
 
 class TrainingSegments(TaskSegmentsCreate):
